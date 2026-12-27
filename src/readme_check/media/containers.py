@@ -53,17 +53,18 @@ def clock(path: Path) -> Clock | None:
 def _gif(f: BinaryIO, size: int) -> Clock:
     data = f.read()
     at = 13 + (3 << (data[10] & 7) + 1 if data[10] & 0x80 else 0)
-    frames, hundredths, rounds = 0, 0, 1
+    frames, hundredths, rounds, delay = 0, 0, 1, 0
     while at < len(data) and data[at] != 0x3B:
         if data[at] == 0x21:
             kind, at = data[at + 1], at + 2
             if kind == 0xF9:
                 delay = struct.unpack_from("<H", data, at + 2)[0]
-                hundredths += delay if delay > 1 else 10  # browsers show 0 and 1 as a tenth of a second
             elif kind == 0xFF and data[at + 1 : at + 12] == b"NETSCAPE2.0":
                 rounds = struct.unpack_from("<H", data, at + 14)[0]
         elif data[at] == 0x2C:
             frames += 1
+            hundredths += delay if delay > 1 else 10  # browsers show 0 and 1 as a tenth of a second
+            delay = 0
             at += 11 + (3 << (data[at + 9] & 7) + 1 if data[at + 9] & 0x80 else 0)
         else:
             break

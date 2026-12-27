@@ -47,7 +47,7 @@ def wide_table(repo: Repo) -> Found:
                 yield doc.name, table.line, f"the table needs about {need:.0f} px, a phone has {repo.config.phone}"
 
 
-_DIVIDER = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+_DIVIDER = re.compile(r"(?=.*\|)\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*")
 
 
 def _cells(row: str) -> int:
@@ -62,8 +62,9 @@ def broken_table(repo: Repo) -> Found:
         for token in doc.tokens:
             if token.type != "inline" or not token.map or token.map[0] in inside:
                 continue
-            for n, row in enumerate(token.content.split("\n")):
-                if _DIVIDER.match(row):
+            rows = token.content.split("\n")
+            for n, row in enumerate(rows):
+                if n and _DIVIDER.fullmatch(row) and "|" in rows[n - 1]:
                     yield doc.name, token.map[0] + n + 1, "this table is shown as text: compare the number of columns"
         for start, stop in _tables(doc):
             columns = _cells(doc.lines[start])

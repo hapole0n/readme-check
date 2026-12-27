@@ -1,0 +1,296 @@
+"""Every rule has a small repository with its mistake, and the same one without it."""
+
+import json
+import struct
+
+import pytest
+from conftest import film, found, page_of_text, picture
+from PIL import Image
+
+from readme_check.findings import RULES
+
+HOME = "/ho" + "me/anna/tea"  # in two pieces, so that this file does not contain the path of a home folder
+
+
+def gps() -> bytes:
+    exif = Image.Exif()
+    exif.get_ifd(0x8825).update({1: "N", 2: (10.0, 30.0, 0.0), 3: "E", 4: (20.0, 15.0, 0.0)})
+    return picture(kind="JPEG", exif=exif)
+
+
+def artist() -> bytes:
+    exif = Image.Exif()
+    exif[0x013B] = "Anna"
+    return picture(kind="JPEG", exif=exif)
+
+
+TABLE = "| a | b |\n|---|---|\n"
+# rule: (files with the mistake, file, line, part of the message, files that repair it)
+SAMPLES = {
+    "dead-link": (
+        {"README.md": "Read\n[this](docs/setpu.md)", "docs/setup.md": "x"},
+        "README.md", 2, "did you mean docs/setup.md?",
+        {"README.md": "Read\n[this](docs/setup.md)"},
+    ),
+    "dead-anchor": (
+        {"README.md": "[a](#how-to-instal)\n\n# How to install?"},
+        "README.md", 1, "did you mean #how-to-install?",
+        {"README.md": "[a](#how-to-install)\n\n# How to install?"},
+    ),
+    "missing-picture": (
+        {"README.md": "\n\n![a cup](Cup.png)", "cup.png": picture()},
+        "README.md", 3, "differs from cup.png in upper and lower case",
+        {"README.md": "\n\n![a cup](cup.png)"},
+    ),
+    "film-as-picture": (
+        {"README.md": "![a cup](cup.mp4)", "cup.mp4": b"\0"},
+        "README.md", 1, "is a film",
+        {"README.md": "[a film of a cup](cup.mp4)"},
+    ),
+    "no-alt": (
+        {"README.md": '<p>\n<img src="cup.png">\n</p>', "cup.png": picture()},
+        "README.md", 2, "cup.png has no alt text",
+        {"README.md": '<p>\n<img src="cup.png" alt="a cup">\n</p>'},
+    ),
+    "heavy-picture": (
+        {"README.md": "![a cup](cup.png)", "cup.png": picture() + b"\0" * 10_100_000},
+        "README.md", 1, "has 10.1 MB, the limit is 10 MB",
+        {"cup.png": picture()},
+    ),
+    "wide-picture": (
+        {"README.md": '<img src="cup.png" alt="a cup" width="200">', "cup.png": picture(600)},
+        "README.md", 1, "is 600 px wide and shown at 200, 400 are enough",
+        {"cup.png": picture(400)},
+    ),
+    "small-letters": (
+        {"README.md": "![a page](page.png)", "page.png": page_of_text(14)},
+        "README.md", 1, "px high on a phone, the limit is 6",
+        {"page.png": page_of_text(28)},
+    ),
+    "empty-start": (
+        {"README.md": "![a cup](cup.gif)", "cup.gif": film([500] * 6, empty=True)},
+        "README.md", 1, "begins with an empty frame",
+        {"cup.gif": film([500] * 6)},
+    ),
+    "short-animation": (
+        {"README.md": "![a cup](cup.webp)", "cup.webp": film([100] * 6, "WEBP")},
+        "README.md", 1, "lasts 0.6 s",
+        {"cup.webp": film([500] * 6, "WEBP")},
+    ),
+    "avif-alone": (
+        {"README.md": "![a cup](cup.avif)", "cup.avif": picture(kind="AVIF"), "cup.png": picture()},
+        "README.md", 1, "put it into <picture>",
+        {"README.md": '<picture><source srcset="cup.avif"><img src="cup.png" alt="a cup"></picture>'},
+    ),
+    "heading-skip": (
+        {"README.md": "# Tea\n\n### Green"},
+        "README.md", 3, '"Green" has level 3 after level 1',
+        {"README.md": "# Tea\n\n## Green"},
+    ),
+    "wide-table": (
+        {"README.md": "Tea\n\n| a | b |\n|---|---|\n| " + "x" * 30 + " | " + "y" * 30 + " |"},
+        "README.md", 3, "a phone has 358",
+        {"README.md": "Tea\n\n| a | b |\n|---|---|\n| " + "x " * 30 + " | " + "y " * 30 + " |"},
+    ),
+    "broken-table": (
+        {"README.md": "Tea\n\n| a | b |\n|---|\n| 1 | 2 |"},
+        "README.md", 4, "shown as text",
+        {"README.md": "Tea\n\n" + TABLE + "| 1 | 2 |"},
+    ),
+    "dropped-html": (
+        {"README.md": 'a\n\n<p style="color: red">b</p>'},
+        "README.md", 3, "GitHub removes style= in <p>",
+        {"README.md": 'a\n\n<p align="center">b</p>'},
+    ),
+    "markdown-in-html": (
+        {"README.md": '<div align="center">\n**Tea** is ready\n</div>'},
+        "README.md", 2, "put an empty line",
+        {"README.md": '<div align="center">\n\n**Tea** is ready\n</div>'},
+    ),
+    "languages-structure": (
+        {"README.md": "# Tea\n\n## Green\n\n## Black", "README.pl.md": "# Herbata\n\n## Zielona\n\n### Czarna"},
+        "README.pl.md", 5, 'heading 3 is "Czarna", README.md has "Black" there',
+        {"README.pl.md": "# Herbata\n\n## Zielona\n\n## Czarna"},
+    ),
+    "languages-numbers": (
+        {"README.md": "It takes 24.5 s for 1,995,003 cups", "README.pl.md": "Trwa 25,4 s dla 1 995 003 kubków"},
+        "README.md", 1, "24.5 is not in the same section of README.pl.md",
+        {"README.pl.md": "Trwa 24,5 s dla 1 995 003 kubków"},
+    ),
+    "claim": (
+        {
+            "README.md": "The film weighs 4.1 MB.",
+            "results.json": json.dumps({"film": {"mb": 4.348}}),
+            ".readme-check.toml": '[[claims]]\ntext = "weighs {} MB"\nvalue = "film.mb"',
+        },
+        "README.md", 1, "4.1 is written here, results.json says 4.348 (film.mb)",
+        {"README.md": "The film weighs 4.3 MB."},
+    ),
+    "bold-number": (
+        {"README.md": "It found **87** of 90 cups", "results.json": '{"found": 78}'},
+        "README.md", 1, "87 is not in results.json",
+        {"README.md": "It found **78** of 90 cups"},
+    ),
+    "position": (
+        {"README.md": "Tea", "photos/cup.jpg": gps()},
+        "photos/cup.jpg", 0, "GPS",
+        {"photos/cup.jpg": picture(kind="JPEG")},
+    ),
+    "home-folder": (
+        {"README.md": "Tea", "drawing.svg": f'<svg export="{HOME}.png" width="9" height="9"/>'},
+        "drawing.svg", 0, "home folder",
+        {"drawing.svg": '<svg width="9" height="9"/>'},
+    ),
+    "name-in-file": (
+        {"README.md": "Tea", "cup.jpg": artist()},
+        "cup.jpg", 0, "the metadata has a value for Artist",
+        {"cup.jpg": picture(kind="JPEG")},
+    ),
+    "private-word": (
+        {
+            "README.md": "Tea",
+            "src/a.py": "# for Mr Bean\n",
+            ".readme-check.toml": 'words = "../words.txt"',
+            "../words.txt": "Mr Bean",
+        },
+        "src/a.py", 1, "contains the word from line 1",
+        {"src/a.py": "# for everybody\n"},
+    ),
+    "avoided": (
+        {"README.md": "Tea \u2026", ".readme-check.toml": 'avoid = ["\u2026"]'},
+        "README.md", 1, "U+2026 is on your list",
+        {"README.md": "Tea ..."},
+    ),
+}  # fmt: skip
+
+
+def test_every_rule_has_a_sample():
+    assert set(SAMPLES) == set(RULES)
+
+
+@pytest.mark.parametrize("rule", SAMPLES)
+def test_mistake_and_repair(make, rule):
+    files, name, line, message, repair = SAMPLES[rule]
+    tracked = tuple(f for f in files if f.startswith(".."))
+    hits = found(make(files, untracked=tracked), rule)
+    assert [(r, f, n) for r, f, n, _ in hits[:1]] == [(rule, name, line)]
+    assert message in hits[0][3]
+    assert found(make({**files, **repair}, untracked=tracked), rule) == []
+
+
+# more about single rules --------------------------------------------------------------------------------------------
+def test_links_that_work(make):
+    text = (
+        "[a](docs) [b](docs/) [c](docs/a%20b.md) [d](/docs/a%20b.md#two) [e](../../releases) [f](https://example.com/x)\n"
+        "[g](mailto:a@example.com) [h](#) [i](#top) [j](LICENSE?raw=1) [k](docs/a%20b.md#L10) [l](//example.com/x)"
+    )
+    assert found(make({"README.md": text, "docs/a b.md": "# One\n\n# Two", "LICENSE": "x"})) == []
+
+
+def test_file_that_is_not_in_git(make):
+    repo = make({"README.md": "[a](notes.md)", "notes.md": "x"}, untracked=("notes.md",))
+    assert found(repo) == [("dead-link", "README.md", 1, "notes.md exists on this computer, but is not in git")]
+
+
+def test_folder_without_git(make):
+    assert found(make({"README.md": "[a](notes.md) [b](other.md)", "notes.md": "x"}, git=False)) == [
+        ("dead-link", "README.md", 1, "other.md does not exist")
+    ]
+
+
+def test_link_out_of_the_repository(make):
+    text = found(make({"README.md": "x", "docs/README.md": "x"}), "dead-link")
+    assert text == []
+    repo = make({"README.md": "[a](../other/x.md)"})
+    assert found(repo)[0][3] == "../other/x.md leaves the repository"
+
+
+def test_anchor_in_another_file(make):
+    files = {"README.md": "[a](docs/a.md#here) [b](docs/a.md#there)", "docs/a.md": '# Here\n<a id="there"></a>'}
+    assert found(make(files)) == []
+    assert "no heading #there in docs/a.md" in found(make({**files, "docs/a.md": "# Here"}))[0][3]
+
+
+def test_dark_picture_is_checked_too(make):
+    text = '<picture>\n<source srcset="dark.png">\n<img src="a.png" alt="a">\n</picture>'
+    assert found(make({"README.md": text, "a.png": picture()})) == [
+        ("missing-picture", "README.md", 2, "dark.png does not exist")
+    ]
+
+
+def test_row_with_too_many_cells(make):
+    repo = make({"README.md": TABLE + "| 1 | 2 | 3 |\n| 1 \\| 2 | 3 |"})
+    assert [(line, m) for _, _, line, m in found(repo)] == [
+        (3, "this row has more than 2 cells, GitHub leaves out the rest")
+    ]
+
+
+def test_table_that_is_only_described(make):
+    assert found(make({"README.md": "```\n| a | b |\n|---|\n```"})) == []
+
+
+def test_pictures_that_only_one_language_shows(make):
+    files = {"README.md": "![a](a.png)", "README.pl.md": "![b](b.png)", "a.png": picture(), "b.png": picture()}
+    assert {(f, m) for _, f, _, m in found(make(files))} == {
+        ("README.pl.md", "a.png is shown in README.md, line 1, and not here"),
+        ("README.pl.md", "b.png is not shown in README.md"),
+    }
+
+
+def test_translated_picture_and_badge_are_the_same(make):
+    badge = "![x](https://img.shields.io/badge/{}-MIT-blue)"
+    files = {
+        "README.md": badge.format("licence") + " ![a](a.png)",
+        "README.pl.md": badge.format("licencja") + " ![a](a.pl.png)",
+        "a.png": picture(),
+        "a.pl.png": picture(),
+    }
+    assert found(make(files)) == []
+
+
+def test_small_numbers_may_be_words(make):
+    files = {"README.md": "3 cups, on 27.12.2026", "README.pl.md": "trzy kubki, 27 grudnia"}
+    assert found(make(files)) == [
+        ("languages-numbers", "README.pl.md", 1, "27 is not in the same section of README.md")
+    ]
+
+
+def test_bold_number_in_percent_and_rounded(make):
+    results = json.dumps({"share": 0.87123, "bytes": 4_348_000, "text": "12 of 5000"})
+    text = "**87.1** % of **4.35** MB, **5000** cups, **5** pots, `**99**`"
+    assert found(make({"README.md": text, "results.json": results})) == []
+
+
+def test_claim_that_checks_nothing(make):
+    settings = {"claims": [{"text": "{} cups", "value": "cups"}, {"text": "{} pots", "value": "pots"}]}
+    repo = make({"README.md": "Tea for 20 pots", "results.json": '{"cups": 1}'}, **settings)
+    assert [m for _, _, _, m in found(repo, "claim")] == [
+        'no README contains "{} cups", the claim checks nothing',
+        "results.json has no number pots",
+    ]
+
+
+def test_position_in_a_film(make):
+    def box(name: bytes, content: bytes) -> bytes:
+        return struct.pack(">I4s", len(content) + 8, name) + content
+
+    place = box(b"moov", box(b"udta", box(b"\xa9xyz", b"\0\x12\x15\xc7+10.5000+020.2500/")))
+    start = box(b"ftyp", b"qt  \0\0\0\0")
+    assert found(make({"README.md": "x", "a.mov": start + box(b"mdat", b"\0" * 50) + place}), "position")
+    hidden = start + box(b"mdat", b"\xa9xyz+10.5000+020.2500/")  # these bytes are a picture, not metadata
+    assert not found(make({"README.md": "x", "a.mov": hidden}), "position")
+
+
+def test_private_words_are_not_repeated(make):
+    files = {"README.md": "Dr. Tea and 77-88", "../list.txt": "# names\nre:\\d\\d-\\d\\d\nDr. Tea\n"}
+    hits = found(make(files, untracked=("../list.txt",), words="../list.txt"))
+    assert [m for _, _, _, m in hits] == [
+        "contains the word from line 2 of the private list",
+        "contains the word from line 3 of the private list",
+    ]
+
+
+def test_exceptions(make):
+    text = "[a](x.md)\n\n<!-- readme-check: ignore dead-link -->\n[b](y.md)\n\n[c](z.md)"
+    assert [m for _, _, _, m in found(make({"README.md": text}, ignore=["dead-link: z.md"]))] == ["x.md does not exist"]
+    assert found(make({"README.md": text}, ignore=["dead-link"])) == []

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from functools import cache
 from pathlib import Path
 
 from .. import media
@@ -12,15 +11,10 @@ from ..findings import Repo, rule
 Found = Iterator[tuple[str, int, str]]
 
 
-@cache
-def _facts(path: Path) -> media.Metadata:
-    return media.metadata(path)
-
-
 def _files(repo: Repo) -> Iterator[tuple[str, media.Metadata]]:
     for name in repo.files:
         if Path(name).suffix.lower() in media.ALL:
-            yield name, _facts(repo.root / name)
+            yield name, repo.metadata(repo.root / name)
 
 
 @rule("position", "error", "a photo or a film that contains the place where it was taken")

@@ -44,10 +44,16 @@ def problem(repo: Repo, doc: Document, address: str) -> str | None:
         return f"{address} differs from {same} in upper and lower case, GitHub makes a difference"
     if (repo.root / path).exists():
         return f"{address} exists on this computer, but is not in git"
-    near = get_close_matches(path, repo.files, n=1, cutoff=0.75)
-    if not near:
-        near = [f for f in repo.files if posixpath.basename(f) == posixpath.basename(path)][:1]
-    return f"{address} does not exist" + (f", did you mean {near[0]}?" if near else "")
+    near = _near(path, repo.files)
+    return f"{address} does not exist" + (f", did you mean {near}?" if near else "")
+
+
+def _near(path: str, files: list[str]) -> str | None:
+    """The file that was probably meant: the same name in another folder, or a similar one."""
+    name, stems = posixpath.basename(path), {posixpath.splitext(f)[0]: f for f in files}
+    moved = next((f for f in files if posixpath.basename(f) == name), None)
+    similar = get_close_matches(posixpath.splitext(path)[0], stems, n=1, cutoff=0.75)
+    return moved or (stems[similar[0]] if similar else None)
 
 
 @rule("dead-link", "error", "a relative link to a file that is not in the repository")

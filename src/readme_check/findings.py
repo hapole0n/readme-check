@@ -63,6 +63,7 @@ class Repo:
         self.documents = [Document.open(p, self.root) for p in sorted({p.resolve() for p in files})]
         self.documents.sort(key=lambda d: (len(d.name), d.name))
         self._pictures: dict[Path, media.Picture | None] = {}
+        self._metadata: dict[Path, media.Metadata] = {}
         self._others: dict[Path, Document] = {}
 
     @cached_property
@@ -99,6 +100,12 @@ class Repo:
         if path not in self._pictures:
             self._pictures[path] = media.measure(path)
         return self._pictures[path]
+
+    def metadata(self, path: Path) -> media.Metadata:
+        """Metadata of a picture or a film, remembered."""
+        if path not in self._metadata:
+            self._metadata[path] = media.metadata(path)
+        return self._metadata[path]
 
     def other(self, path: Path) -> Document:
         """Another Markdown file that a link points to."""
