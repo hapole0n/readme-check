@@ -78,15 +78,14 @@ def heavy_picture(repo: Repo) -> Found:
             yield doc.name, line, f"{address} has {size:.1f} MB, the limit is {repo.config.max_picture_mb:g} MB"
 
 
-@rule("wide-picture", "hint", "a picture with more than 2.5 pixels for every pixel on the page")
+@rule("wide-picture", "hint", "a file above 100 kB with more than 2.5 pixels for every pixel on the page")
 def wide_picture(repo: Repo) -> Found:
     for doc, image, address, path, line in once(repo):
         info = repo.picture(path)
         if info is None or path.suffix.lower() == ".svg":
             continue
-        width = shown(image, info.width, repo.config.column)
-        if width and info.width > 2.5 * width:
-            size = path.stat().st_size / 1000
+        width, size = shown(image, info.width, repo.config.column), path.stat().st_size / 1000
+        if width and info.width > 2.5 * width and size > 100:
             text = f"{address} is {info.width:.0f} px wide and shown at {width:.0f}, {2 * width:.0f} are enough"
             yield doc.name, line, f"{text} ({size:.0f} kB now)"
 

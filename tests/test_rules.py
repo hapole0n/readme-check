@@ -2,6 +2,7 @@
 
 import json
 import struct
+from io import BytesIO
 
 import pytest
 from conftest import film, found, page_of_text, picture
@@ -17,6 +18,12 @@ def gps() -> bytes:
     exif = Image.Exif()
     exif.get_ifd(0x8825).update({1: "N", 2: (10.0, 30.0, 0.0), 3: "E", 4: (20.0, 15.0, 0.0)})
     return picture(kind="JPEG", exif=exif)
+
+
+def noise(size: int) -> bytes:
+    out = BytesIO()
+    Image.effect_noise((size, size), 90).save(out, "PNG")
+    return out.getvalue()
 
 
 def artist() -> bytes:
@@ -64,9 +71,9 @@ SAMPLES = {
         {"cup.png": picture()},
     ),
     "wide-picture": (
-        {"README.md": '<img src="cup.png" alt="a cup" width="200">', "cup.png": picture(600)},
+        {"README.md": '<img src="cup.png" alt="a cup" width="200">', "cup.png": noise(600)},
         "README.md", 1, "is 600 px wide and shown at 200, 400 are enough",
-        {"cup.png": picture(400)},
+        {"cup.png": noise(400)},
     ),
     "small-letters": (
         {"README.md": "![a page](page.png)", "page.png": page_of_text(14)},
