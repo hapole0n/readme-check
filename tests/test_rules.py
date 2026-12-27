@@ -238,6 +238,21 @@ def test_row_with_too_many_cells(make):
     ]
 
 
+def test_width_of_a_table(make):
+    cells = {
+        "a" * 40: True,
+        "aaaa " * 20: False,
+        "aaaa-" * 20: False,
+        "aaaa<br>" * 20: False,
+        "a/" * 30: True,  # Chromium does not break a line after a slash
+        "`" + "a" * 40 + "`": True,
+        "**aaaa** " * 10: False,
+        "**" + "a" * 20 + "**" + "`" + "a" * 20 + "`": True,  # one word in two fonts
+    }
+    for cell, wide in cells.items():
+        assert bool(found(make({"README.md": TABLE + f"| {cell} | 2 |"}), "wide-table")) is wide, cell
+
+
 def test_table_that_is_only_described(make):
     assert found(make({"README.md": "```\n| a | b |\n|---|\n```"})) == []
 

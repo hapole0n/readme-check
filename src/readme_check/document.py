@@ -200,7 +200,9 @@ class _Reader:
             doc.anchors |= {attrs[a] for a in ("id", "name") if attrs.get(a)}
             if tag in {"p", "div", "td", "th", "li", "details", "summary", "blockquote"}:
                 self.block = tag
-        if tag in {"b", "strong"}:
+        if tag == "br":
+            self.text(" ", line)
+        elif tag in {"b", "strong"}:
             self.bold += 1
         elif tag in {"code", "pre", "kbd", "samp", "tt"}:
             self.code += 1
