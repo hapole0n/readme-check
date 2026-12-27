@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from ..document import Document
 from ..findings import Repo, rule
 from ..numerals import Number, numbers
+from .links import outside
 
 Found = Iterator[tuple[str, int, str]]
 _NAME = re.compile(r"^(.*?)[._-]([a-z]{2,3}(?:[-_][A-Za-z]{2,4})?)\.md$")
@@ -42,14 +43,15 @@ def structure(repo: Repo) -> Found:
             what = f'"{here.text}"' if here else "nothing"
             line = here.line if here else len(doc.lines)
             yield doc.name, line, f"heading {n + 1} is {what}, {words} there ({len(b)} and {len(a)} headings)"
-        x, y = (Counter(_picture(d, i.src) for i in d.images) for d in (main, doc))
-        for image in main.images:
+        ours, theirs = ([i for i in d.images if not outside(i.src)] for d in (doc, main))  # badges are often translated
+        x, y = (Counter(_picture(d, i.src) for i in images) for d, images in ((main, theirs), (doc, ours)))
+        for image in theirs:
             if (x - y)[_picture(main, image.src)] and (name := _picture(main, image.src)) in x:
                 yield doc.name, 1, f"{name} is shown in {main.name}, line {image.line}, and not here"
                 del x[name]
-        for image in doc.images:
+        for image in ours:
             name = _picture(doc, image.src)
-            if name not in {_picture(main, i.src) for i in main.images}:
+            if name not in {_picture(main, i.src) for i in theirs}:
                 yield doc.name, image.line, f"{name} is not shown in {main.name}"
         for what, p, q in (
             ("tables", len(main.tables), len(doc.tables)),

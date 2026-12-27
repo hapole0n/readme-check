@@ -98,7 +98,7 @@ def small_letters(repo: Repo) -> Found:
     limit = repo.config.smallest_letters
     for doc, image, address, path, line in once(repo):
         info = repo.picture(path)
-        if info is None or not info.width:
+        if info is None or not info.width or address != image.src:  # <source> shows the same in another format
             continue
         on_phone = shown(repo, image, info.width, repo.config.phone)
         if path.suffix.lower() == ".svg":
