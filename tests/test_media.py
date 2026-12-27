@@ -1,11 +1,12 @@
 """Durations against Pillow, sizes of letters against the font that drew them."""
 
+import struct
 import warnings
 from io import BytesIO
 
 import pytest
 from conftest import film, page_of_text, picture
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from readme_check import media
 from readme_check.media.containers import clock
@@ -45,6 +46,17 @@ def test_an_animation_that_plays_only_once(tmp_path, kind):
 def test_gif_without_delay_is_slow_in_a_browser(tmp_path):
     (tmp_path / "a.gif").write_bytes(film([0] * 5))
     assert clock(tmp_path / "a.gif").seconds == pytest.approx(0.5)
+
+
+def test_chunks_of_odd_length_have_a_byte_more(tmp_path):
+    def chunk(name: bytes, content: bytes) -> bytes:
+        return name + struct.pack("<I", len(content)) + content + b"\0" * (len(content) % 2)
+
+    frame = chunk(b"ANMF", b"\0" * 12 + (1500).to_bytes(3, "little") + b"\0")
+    parts = chunk(b"VP8X", b"\0" * 10) + chunk(b"ANIM", b"\0" * 6) + chunk(b"XMP ", b"odd") + frame + frame
+    (tmp_path / "a.webp").write_bytes(b"RIFF" + struct.pack("<I", len(parts) + 4) + b"WEBP" + parts)
+    facts = clock(tmp_path / "a.webp")
+    assert (facts.frames, facts.seconds, facts.loops) == (2, 3.0, True)
 
 
 def test_files_that_do_not_move_or_are_broken(tmp_path):
@@ -90,6 +102,22 @@ def test_font_size(tmp_path, size):
     assert sizes == pytest.approx([size] * len(sizes), rel=0.12)
 
 
+def test_the_inside_of_letters_is_no_letter(tmp_path):
+    im = Image.new("RGB", (1600, 220), "white")
+    for y in (20, 110):
+        ImageDraw.Draw(im).text((20, y), "good food book moon door pool", font=ImageFont.load_default(44), fill="black")
+    im.save(tmp_path / "a.png")
+    assert media.font_sizes(tmp_path / "a.png", 1600) == pytest.approx([44, 44], rel=0.12)
+
+
+def test_letters_with_wide_gaps(tmp_path):
+    im = Image.new("RGB", (1500, 200), "white")
+    for y in (20, 100):
+        ImageDraw.Draw(im).text((20, y), " ".join("the quick brown fox"), font=ImageFont.load_default(24), fill="black")
+    im.save(tmp_path / "a.png")
+    assert media.font_sizes(tmp_path / "a.png", 1500) == pytest.approx([24, 24], rel=0.12)
+
+
 def test_font_size_when_the_picture_is_shown_smaller(tmp_path):
     (tmp_path / "a.png").write_bytes(page_of_text(24))
     assert media.font_sizes(tmp_path / "a.png", 500)[0] == pytest.approx(12, rel=0.12)
@@ -123,6 +151,9 @@ def test_empty_gps_block_is_no_position(tmp_path):
     exif.get_ifd(0x8825).update({0: b"\2\3\0\0"})
     (tmp_path / "a.jpg").write_bytes(picture(kind="JPEG", exif=exif))
     assert not media.metadata(tmp_path / "a.jpg").position
+    exif.get_ifd(0x8825).update({1: "N", 2: (0.0, 0.0, 0.0), 3: "E", 4: (0.0, 0.0, 0.0)})  # some cameras write zeros
+    (tmp_path / "b.jpg").write_bytes(picture(kind="JPEG", exif=exif))
+    assert not media.metadata(tmp_path / "b.jpg").position
 
 
 def test_position_in_xmp(tmp_path):

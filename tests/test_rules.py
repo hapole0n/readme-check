@@ -289,6 +289,23 @@ def test_bold_number_in_percent_and_rounded(make):
     assert found(make({"README.md": text, "results.json": results})) == []
 
 
+@pytest.mark.parametrize(
+    ("written", "value", "same"),
+    [
+        ("24.5", 24.4871, True),
+        ("24.5", 24.56, False),
+        ("24,5", 24.5, True),
+        ("24", 24.4871, True),
+        ("1,995,003", 1995003, True),
+        ("1 995 003", 1995004, False),
+    ],
+)
+def test_rounding(make, written, value, same):
+    claims = [{"text": "{} cups", "value": "cups"}]
+    repo = make({"README.md": f"for {written} cups", "results.json": json.dumps({"cups": value})}, claims=claims)
+    assert (found(repo, "claim") == []) is same
+
+
 def test_claim_that_checks_nothing(make):
     settings = {"claims": [{"text": "{} cups", "value": "cups"}, {"text": "{} pots", "value": "pots"}]}
     repo = make({"README.md": "Tea for 20 pots", "results.json": '{"cups": 1}'}, **settings)
@@ -330,7 +347,7 @@ def test_names_of_readme_files(make):
         "README.pl.md",
         "readme-de.md",
         "README_zh-CN.md",
-        "README.dev.md",
+        "README.js.md",
         ".github/README.md",
         "a.md",
     )

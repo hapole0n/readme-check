@@ -79,3 +79,8 @@ def test_heading_with_a_picture_in_it():
     doc = Document('# <img src="logo.png" alt="logo"> Tea\n')
     assert doc.headings[0].slug == "tea"
     assert doc.images[0].alt == "logo"
+
+
+def test_a_tag_over_two_lines():
+    doc = Document('Text <a\n  href="a.md">b</a> and\n[c](d.md)')
+    assert [(x.href, x.line) for x in doc.links] == [("a.md", 1), ("d.md", 3)]
