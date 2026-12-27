@@ -21,21 +21,35 @@ def heading_skip(repo: Repo) -> Found:
             last = h.level
 
 
+_BREAK = re.compile(r"(?<=[-?])(?=\w)|(?<= )|(?= )")  # Chromium may begin a new line here, not after a slash
+
+
 def least_width(table: Table) -> float:
     """Estimate the smallest width of a table in pixels: the longest piece without a gap in every column."""
+    widest: dict[int, float] = {}
+    word, place = 0.0, (0, 0)
+    for row, column, text, bold, code in table.pieces:
+        if (row, column) != place:
+            word, place = 0.0, (row, column)
+        for i, part in enumerate(_BREAK.split(text)):
+            if i or part == " ":
+                word = 0.0
+            if part and part != " ":
+                word += text_width(part, bold, code)
+                widest[column] = max(widest.get(column, 0.0), word)
     columns = max((len(r) for r in table.rows), default=0)
-    total = 1.0
-    for i in range(columns):
-        cells = [r[i] for r in table.rows if i < len(r)]
-        words = [w for c in cells for w in re.split(r"[\s\u200b]+|(?<=[-/?])(?=\w)", c)]
-        total += max((text_width(w) for w in words), default=0) + 27  # pictures shrink, they need nothing
-    return total
+    return 1 + 27 * columns + sum(widest.values())  # 27: space on both sides and a line. Pictures shrink
 
 
-def text_width(word: str) -> float:
-    """Width of a word at 16 px in a common sans serif, by classes of letters."""
-    narrow, wide = set("iljtfrI.,:;'|!()[]`"), set("mwMW@%")
-    return sum(4.6 if c in narrow else 13.0 if c in wide else 10.6 if c.isupper() else 8.7 for c in word)
+_NARROW, _WIDE = set("iljtfrI.,:;'|!()[]`"), set("mwMW@%")
+
+
+def text_width(word: str, bold: bool = False, code: bool = False) -> float:
+    """Width of a word at 16 px in a common sans serif, by classes of letters. Code: 13.6 px, all letters are equal."""
+    if code:
+        return 8.2 * len(word) + 5.4
+    width = sum(4.8 if c in _NARROW else 13.4 if c in _WIDE else 11.0 if c.isupper() else 9.1 for c in word)
+    return width * 1.05 if bold else width
 
 
 @rule("wide-table", "hint", "a table that has to be moved sideways on a phone")
@@ -43,7 +57,7 @@ def wide_table(repo: Repo) -> Found:
     for doc in repo.documents:
         for table in doc.tables:
             need = least_width(table)
-            if need > 1.05 * repo.config.phone:
+            if need > repo.config.phone:
                 yield doc.name, table.line, f"the table needs about {need:.0f} px, a phone has {repo.config.phone}"
 
 

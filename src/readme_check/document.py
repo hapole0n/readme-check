@@ -51,10 +51,11 @@ class Image:
 
 @dataclass
 class Table:
-    """A table as text."""
+    """A table: the text of every cell, and the same as pieces that are bold, code or plain."""
 
     line: int
     rows: list[list[str]] = field(default_factory=list)
+    pieces: list[tuple[int, int, str, bool, bool]] = field(default_factory=list)  # row, column, text, bold, code
 
 
 @dataclass
@@ -137,7 +138,7 @@ class _Reader:
         self.heading: tuple[int, int, list[str]] | None = None
         self.table: Table | None = None
         self.picture: list[tuple[str, int, str]] | None = None
-        self.in_block, self.block = False, ""
+        self.in_block, self.head, self.block = False, False, ""
 
     # Markdown -------------------------------------------------------------------------------------------------------
     def read(self, tokens: list[Token]) -> None:
@@ -153,6 +154,10 @@ class _Reader:
                 self.in_block = False
             elif t.type in {"fence", "code_block"}:
                 self.doc.code_blocks.append((line, t.info.strip()))
+                if self.table and self.table.rows and self.table.rows[-1]:  # its lines are not broken
+                    longest = max(t.content.splitlines(), key=len, default="").replace(" ", "_")
+                    place = len(self.table.rows) - 1, len(self.table.rows[-1]) - 1
+                    self.table.pieces.append((*place, f"{longest}____", False, True))
             elif t.tag and t.nesting == 1:
                 self.start(t.tag, {}, line)
             elif t.tag and t.nesting == -1:
@@ -219,6 +224,7 @@ class _Reader:
         elif tag == "tr" and self.table:
             self.table.rows.append([])
         elif tag in {"td", "th"} and self.table and self.table.rows:
+            self.head = tag == "th"
             self.table.rows[-1].append("")
 
     def end(self, tag: str) -> None:
@@ -249,4 +255,6 @@ class _Reader:
             self.heading[2].append(text)
         if self.table and self.table.rows and self.table.rows[-1]:
             self.table.rows[-1][-1] += text
+            place = len(self.table.rows) - 1, len(self.table.rows[-1]) - 1
+            self.table.pieces.append((*place, text, bool(self.bold) or self.head, bool(self.code)))
         self.doc.texts.append(Text(text, line, bool(self.bold), len(self.doc.headings), bool(self.code)))
