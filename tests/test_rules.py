@@ -110,7 +110,7 @@ SAMPLES = {
     ),
     "languages-structure": (
         {"README.md": "# Tea\n\n## Green\n\n## Black", "README.pl.md": "# Herbata\n\n## Zielona\n\n### Czarna"},
-        "README.pl.md", 5, 'heading 3 is "Czarna", README.md has "Black" there',
+        "README.pl.md", 5, '"Czarna" has level 3, "Black" in README.md has level 2',
         {"README.pl.md": "# Herbata\n\n## Zielona\n\n## Czarna"},
     ),
     "languages-numbers": (
@@ -311,4 +311,11 @@ def test_names_of_readme_files(make):
     assert {d.name for d in repo.documents} == set(names) - {"a.md"}
     assert [(a.name, b.name) for a, b in pairs(repo)] == [
         ("Readme.md", n) for n in ("README.pl.md", "readme-de.md", "README_zh-CN.md")
+    ]
+
+
+def test_language_with_a_heading_less(make):
+    repo = make({"README.md": "# Tea\n\n## Green\n\n### China", "README.pl.md": "# Herbata\n\n## Zielona\n"})
+    assert [m for _, _, _, m in found(repo)] == [
+        'there is no heading 3, in README.md it is "China" (2 headings here, 3 there)'
     ]

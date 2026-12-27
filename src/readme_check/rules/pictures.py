@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .. import media
 from ..document import Document, Image
-from ..findings import Repo, rule
+from ..findings import RULES, Repo, rule
 from .links import outside, problem, target
 
 Found = Iterator[tuple[str, int, str]]
@@ -100,7 +100,7 @@ def small_letters(repo: Repo) -> Found:
             continue
         sizes = sorted(media.font_sizes(path, shown(image, info.width, repo.config.phone)))
         small = [s for s in sizes if s < limit]
-        if len(small) >= 3 and len(small) >= len(sizes) / 2:
+        if len(small) >= media.ENOUGH and len(small) >= len(sizes) / 2:
             text = f"text in {address} is about {small[len(small) // 2]:.1f} px high on a phone"
             yield doc.name, line, f"{text}, the limit is {limit:g}"
 
@@ -131,3 +131,6 @@ def avif_alone(repo: Repo) -> Found:
         for image in doc.images:
             if image.src.lower().endswith(".avif"):
                 yield doc.name, image.line, f"{image.src}: put it into <picture> with a WebP or GIF as <img>"
+
+
+PICTURE_RULES = frozenset(r.name for r in RULES.values() if r.run.__module__ == __name__)

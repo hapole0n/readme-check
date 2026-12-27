@@ -47,14 +47,18 @@ def _results(repo: Repo) -> dict[str, float] | None:
         return None
 
 
+def _pattern(text: str) -> re.Pattern:
+    before, _, after = text.partition("{}")
+    return re.compile(re.escape(before) + r"(\d[\d.,\u00a0\u202f ]*\d|\d)" + re.escape(after))
+
+
 @rule("claim", "error", "a sentence from the settings whose number is not the one in `results.json`")
 def claim(repo: Repo) -> Found:
     if not repo.config.claims:
         return
     values = _results(repo) or {}
     for c in repo.config.claims:
-        before, _, after = c["text"].partition("{}")
-        pattern = re.compile(re.escape(before) + r"(\d[\d.,\u00a0\u202f ]*\d|\d)" + re.escape(after))
+        pattern = _pattern(c["text"])
         hits = [(d, i, m) for d in repo.documents for i, row in enumerate(d.lines, 1) for m in pattern.finditer(row)]
         first = repo.documents[0].name if repo.documents else repo.config.results
         if c["value"] not in values:
@@ -74,9 +78,12 @@ def bold_number(repo: Repo) -> Found:
     values = _results(repo)
     if not values:
         return
+    claims = [_pattern(c["text"]) for c in repo.config.claims]
     for doc in repo.documents:
         for _, n in numbers(doc):
             if not n.bold or n.is_small(repo.config.small_numbers):
+                continue
+            if any(p.search(doc.lines[n.line - 1]) for p in claims):  # said once is enough
                 continue
             if not any(agrees(n, v, (1.0, 100.0, 1e-3, 1e-6)) for v in values.values()):
                 yield doc.name, n.line, f"{n.text} is not in {repo.config.results}"

@@ -36,7 +36,7 @@ def pairs(repo: Repo) -> Iterator[tuple[Document, Document]]:
 
 def _picture(doc: Document, src: str) -> str:
     """`banner.pl.png` counts as `banner.png`."""
-    return re.sub(r"[._-][a-z]{2}(?=\.\w+$)", "", posixpath.basename(src.split("?")[0]))
+    return re.sub(r"[._-][a-z]{2}(?=\.\w+$)", "", posixpath.basename(src.split("?")[0]).lower())
 
 
 @rule("languages-structure", "warning", "two languages of a README with different headings, pictures, tables or code")
@@ -44,13 +44,7 @@ def structure(repo: Repo) -> Found:
     for main, doc in pairs(repo):
         a, b = [h.level for h in main.headings], [h.level for h in doc.headings]
         if a != b:
-            n = next((i for i, (x, y) in enumerate(zip(a, b, strict=False)) if x != y), min(len(a), len(b)))
-            here = doc.headings[n] if n < len(doc.headings) else None
-            there = main.headings[n] if n < len(main.headings) else None
-            words = f'{main.name} has "{there.text}"' if there else f"{main.name} has no more headings"
-            what = f'"{here.text}"' if here else "nothing"
-            line = here.line if here else len(doc.lines)
-            yield doc.name, line, f"heading {n + 1} is {what}, {words} there ({len(b)} and {len(a)} headings)"
+            yield doc.name, *_headings(main, doc, a, b)
         ours, theirs = ([i for i in d.images if not outside(i.src)] for d in (doc, main))  # badges are often translated
         x, y = (Counter(_picture(d, i.src) for i in images) for d, images in ((main, theirs), (doc, ours)))
         for image in theirs:
@@ -67,6 +61,18 @@ def structure(repo: Repo) -> Found:
         ):
             if p != q:
                 yield doc.name, 1, f"{q} {what} here, {p} in {main.name}"
+
+
+def _headings(main: Document, doc: Document, a: list[int], b: list[int]) -> tuple[int, str]:
+    """Line and text for the first heading that is different."""
+    n = next((i for i, (x, y) in enumerate(zip(a, b, strict=False)) if x != y), min(len(a), len(b)))
+    here, there = doc.headings[n : n + 1], main.headings[n : n + 1]
+    line = here[0].line if here else len(doc.lines)
+    if len(a) == len(b):
+        return line, f'"{here[0].text}" has level {b[n]}, "{there[0].text}" in {main.name} has level {a[n]}'
+    ours = f'heading {n + 1} is "{here[0].text}"' if here else f"there is no heading {n + 1}"
+    theirs = f'is "{there[0].text}"' if there else "does not exist"
+    return line, f"{ours}, in {main.name} it {theirs} ({len(b)} headings here, {len(a)} there)"
 
 
 def _by_section(doc: Document, small: int) -> dict[int, list[Number]]:

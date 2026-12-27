@@ -14,6 +14,7 @@ from . import github
 from .document import Document
 from .findings import Finding
 from .rules.links import outside, target
+from .rules.pictures import PICTURE_RULES
 
 BOX = """
 body { margin: 0; background: var(--rc-page); }
@@ -83,7 +84,7 @@ def _address(doc: Document, up: str, m: re.Match) -> str:
 
 
 _ELEMENT = re.compile(r'<(\w+)\b[^>]*\bdata-line="(\d+)"[^>]*>')
-_LINKS, _PICTURES = {"dead-link", "dead-anchor", "dead-url"}, {"missing-picture", "no-alt", "film-as-picture"}
+_LINKS = {"dead-link", "dead-anchor", "dead-url"}
 
 
 def mark(page: str, found: list[Finding]) -> str:
@@ -91,7 +92,7 @@ def mark(page: str, found: list[Finding]) -> str:
     elements = list(_ELEMENT.finditer(page))
     marks: dict[int, list[tuple[int, Finding]]] = {}
     for n, f in enumerate(found):
-        kind = {"a"} if f.rule in _LINKS else {"img"} if f.rule in _PICTURES or "picture" in f.rule else set()
+        kind = {"a"} if f.rule in _LINKS else {"img"} if f.rule in PICTURE_RULES | {"broken-picture"} else set()
         same = [m for m in elements if int(m[2]) == f.line and m[1] in kind]
         address = f.message.split(" ")[0].rsplit("/", 1)[-1]
         best = next((m for m in same if address and address in m[0]), same[0] if same else None)
