@@ -9,6 +9,7 @@ Nothing is staged: the pages, the places and the messages are what readme-check 
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from itertools import pairwise
 from pathlib import Path
@@ -327,6 +328,39 @@ def findings() -> None:
     ax.legend(loc="lower right")
     title = f"{data['findings']} findings in {data['repositories']} public repositories"
     okno(fig, OUT / "findings.png", title, "chart", szer=1224)
+
+
+def mp4() -> None:
+    """The films as MP4 for the release, written into the folder with the photographs."""
+    for name in ("banner", "letters", "phones"):
+        out = SHOTS / f"readme-check_{name}.mp4"
+        with Image.open(OUT / f"{name}.webp") as im:
+            call = [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgb24",
+                "-s",
+                f"{im.width}x{im.height}",
+            ]
+            call += ["-r", "25", "-i", "-", "-an", "-c:v", "libx264", "-crf", "18", "-preset", "medium"]
+            call += ["-pix_fmt", "yuv420p", "-movflags", "+faststart", "-map_metadata", "-1", str(out)]
+            with subprocess.Popen(call, stdin=subprocess.PIPE) as film:
+                shown = wanted = 0.0
+                for i in range(im.n_frames):
+                    im.seek(i)
+                    im.load()
+                    data = im.convert("RGB").tobytes()
+                    wanted += im.info["duration"] / 40  # 25 pictures a second
+                    while shown < round(wanted):
+                        film.stdin.write(data)
+                        shown += 1
+                film.stdin.close()
+        print(f"{out.name}: {shown / 25:.1f} s, {out.stat().st_size / 1e6:.2f} MB", flush=True)
 
 
 def save(frames: list[np.ndarray], times: list[int], name: str, quality: int) -> None:
