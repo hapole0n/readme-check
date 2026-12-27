@@ -309,6 +309,26 @@ def report() -> None:
     Image.fromarray(s.gotowa()).save(OUT / "report.png", optimize=True)
 
 
+def findings() -> None:
+    """What was found in public repositories, by rule."""
+    from wykres import okno, plt
+
+    data = json.loads((HERE.parent / "results.json").read_text(encoding="utf-8"))["public"]
+    names = list(data["by_rule"])[::-1]
+    count = np.array([data["by_rule"][n] for n in names])
+    wrong = np.array([data["false_by_rule"].get(n, 0) for n in names])
+    fig, ax = plt.subplots(figsize=(6.1, 0.34 * len(names) + 0.75))
+    ax.barh(names, count - wrong, color="#008080", label="right")
+    ax.barh(names, wrong, left=count - wrong, color="#d02020", label="false alarm")
+    for i, n in enumerate(count):
+        ax.text(n + count.max() * 0.01, i, str(n), va="center")
+    ax.set(xlim=(0, count.max() * 1.1), xlabel="findings")
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower right")
+    title = f"{data['findings']} findings in {data['repositories']} public repositories"
+    okno(fig, OUT / "findings.png", title, "chart", szer=1224)
+
+
 def save(frames: list[np.ndarray], times: list[int], name: str, quality: int) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     size = zapisz(frames, OUT / name, times, quality=quality)
