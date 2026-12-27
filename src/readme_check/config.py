@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass, field, fields
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ class ConfigError(Exception):
 class Config:
     """All settings with their default values."""
 
-    files: list[str] = field(default_factory=lambda: ["README.md", "README.*.md"])
+    files: list[str] = field(default_factory=lambda: ["readme.md", "readme[._-]*.md", ".github/readme.md"])  # any case
     ignore: list[str] = field(default_factory=list)  # "rule" or "rule: part of the message or file"
     column: int = 838  # width of a README on the page of a repository, in pixels
     phone: int = 358  # the same on a phone that is 390 pixels wide
@@ -28,6 +29,12 @@ class Config:
     small_numbers: int = 12  # whole numbers up to this one may be written as words in one of the languages
     words: str = ""  # file with private words
     avoid: list[str] = field(default_factory=list)  # characters or words that this author does not want
+
+    def readmes(self, folder: Path) -> list[Path]:
+        """README files of a folder. Like GitHub this does not care about upper and lower case."""
+        every = [p for x in ("*", ".github/*", "docs/*") for p in folder.glob(x) if p.is_file()]
+        names = {p: p.relative_to(folder).as_posix().lower() for p in every}
+        return sorted(p for p, name in names.items() if any(fnmatchcase(name, x.lower()) for x in self.files))
 
     @classmethod
     def load(cls, root: Path) -> Config:

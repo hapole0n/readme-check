@@ -54,8 +54,7 @@ def _run(a: argparse.Namespace) -> int:
     config.ignore += a.ignore
     if a.words:
         config.words = str(Path(a.words).resolve())
-    files = [p for x in config.files for p in path.glob(x) if p.is_file()] if path.is_dir() else [path]
-    repo = Repo(root, config, files)
+    repo = Repo(root, config, config.readmes(path) if path.is_dir() else [path])
     if not repo.documents:
         raise ConfigError(f"no {' or '.join(config.files)} in {a.path}")
     found = check(repo)

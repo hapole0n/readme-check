@@ -58,8 +58,7 @@ class Repo:
 
     def __init__(self, root: Path, config: Config, files: list[Path] | None = None) -> None:
         self.root, self.config = root.resolve(), config
-        if files is None:
-            files = [p for pattern in config.files for p in self.root.glob(pattern) if p.is_file()]
+        files = config.readmes(self.root) if files is None else files
         self.documents = [Document.open(p, self.root) for p in sorted({p.resolve() for p in files})]
         self.documents.sort(key=lambda d: (len(d.name), d.name))
         self._pictures: dict[Path, media.Picture | None] = {}

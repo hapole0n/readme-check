@@ -8,6 +8,7 @@ from conftest import film, found, page_of_text, picture
 from PIL import Image
 
 from readme_check.findings import RULES
+from readme_check.rules.languages import pairs
 
 HOME = "/ho" + "me/anna/tea"  # in two pieces, so that this file does not contain the path of a home folder
 
@@ -294,3 +295,20 @@ def test_exceptions(make):
     text = "[a](x.md)\n\n<!-- readme-check: ignore dead-link -->\n[b](y.md)\n\n[c](z.md)"
     assert [m for _, _, _, m in found(make({"README.md": text}, ignore=["dead-link: z.md"]))] == ["x.md does not exist"]
     assert found(make({"README.md": text}, ignore=["dead-link"])) == []
+
+
+def test_names_of_readme_files(make):
+    names = (
+        "Readme.md",
+        "README.pl.md",
+        "readme-de.md",
+        "README_zh-CN.md",
+        "README.dev.md",
+        ".github/README.md",
+        "a.md",
+    )
+    repo = make(dict.fromkeys(names, "# Tea"))
+    assert {d.name for d in repo.documents} == set(names) - {"a.md"}
+    assert [(a.name, b.name) for a, b in pairs(repo)] == [
+        ("Readme.md", n) for n in ("README.pl.md", "readme-de.md", "README_zh-CN.md")
+    ]

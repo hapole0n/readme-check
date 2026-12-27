@@ -13,15 +13,23 @@ from ..numerals import Number, numbers
 from .links import outside
 
 Found = Iterator[tuple[str, int, str]]
-_NAME = re.compile(r"^(.*?)[._-]([a-z]{2,3}(?:[-_][A-Za-z]{2,4})?)\.md$")
+_NAME = re.compile(r"(.*?)[._-]([a-z]{2})(?:[-_][a-z]{2,4})?\.md", re.I)
+# ISO 639-1. Without the list README.js.md would be a translation.
+LANGUAGES = frozenset(
+    "ab af ak am an ar as ay az ba be bg bh bi bn bo br bs ca ce co cs cy da de dv dz ee el en eo es et eu fa ff fi "
+    "fj fo fr fy ga gd gl gn gu ha he hi hr ht hu hy ia id ig is it iu ja jv ka kg kk kl km kn ko ks ku kv kw ky la "
+    "lb lg li ln lo lt lv mg mi mk ml mn mr ms mt my nb ne nl nn no nv ny oc om or os pa pl ps pt qu rm rn ro ru rw "
+    "sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve "
+    "vi wa wo xh yi yo za zh zu cn jp kr".split()
+)
 
 
 def pairs(repo: Repo) -> Iterator[tuple[Document, Document]]:
     """The main file with each of its translations."""
-    by_name = {d.name: d for d in repo.documents}
+    by_name = {d.name.lower(): d for d in repo.documents}
     for doc in repo.documents:
-        m = _NAME.match(doc.name)
-        main = by_name.get(f"{m[1]}.md") if m else None
+        m = _NAME.fullmatch(doc.name)
+        main = by_name.get(f"{m[1]}.md".lower()) if m and m[2].lower() in LANGUAGES else None
         if main:
             yield main, doc
 
