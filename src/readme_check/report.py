@@ -1,0 +1,108 @@
+"""Findings as text, JSON, annotations of GitHub Actions and as an HTML report."""
+
+from __future__ import annotations
+
+import html as h
+import json
+from collections import Counter
+from pathlib import Path
+
+from . import page
+from .findings import LEVELS, Finding, Repo
+
+
+def summary(found: list[Finding]) -> str:
+    """`2 errors, 1 warning, 3 hints`."""
+    n = Counter(f.level for f in found)
+    return ", ".join(f"{n[x]} {x}{'' if n[x] == 1 else 's'}" for x in LEVELS)
+
+
+def text(repo: Repo, found: list[Finding]) -> str:
+    """For a terminal."""
+    if not found:
+        return f"{', '.join(d.name for d in repo.documents)}: nothing found"
+    wide = max(len(f.rule) for f in found)
+    rows, last = [], None
+    for f in found:
+        if f.file != last:
+            rows.append(("" if last is None else "\n") + f.file)
+            last = f.file
+        rows.append(f"{f.line or '-':>5}  {f.level:<7}  {f.rule:<{wide}}  {f.message}")
+    return "\n".join([*rows, "", summary(found)])
+
+
+def as_json(repo: Repo, found: list[Finding]) -> str:
+    """For other programs."""
+    count = Counter(f.level for f in found)
+    data = {
+        "files": [d.name for d in repo.documents],
+        "count": {x: count[x] for x in LEVELS},
+        "findings": [f.as_dict() for f in found],
+    }
+    return json.dumps(data, indent=2, ensure_ascii=False)
+
+
+def annotations(repo: Repo, found: list[Finding]) -> str:
+    """Lines that GitHub Actions shows next to the code of a pull request."""
+
+    def escape(s: str, more: str = "") -> str:
+        for c in "%\r\n" + more:
+            s = s.replace(c, f"%{ord(c):02X}")
+        return s
+
+    names = {"error": "error", "warning": "warning", "hint": "notice"}
+    rows = [
+        f"::{names[f.level]} file={escape(f.file, ':,')},line={max(1, f.line)},title={f.rule}::{escape(f.message)}"
+        for f in found
+    ]
+    return "\n".join([*rows, summary(found)])
+
+
+_LOOK = """
+body { display: grid; grid-template-columns: 380px 1fr; font: 14px/1.45 system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
+nav { position: sticky; top: 0; height: 100vh; overflow: auto; box-sizing: border-box; padding: 20px 16px; background: #fff; border-right: 1px solid #d1d9e0; }
+nav h1 { font-size: 18px; margin: 0 0 4px; } nav h2 { font-size: 14px; margin: 18px 0 6px; }
+nav button { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-left: 4px solid; padding: 6px 10px; margin: 4px 0; cursor: pointer; }
+nav button:hover, nav button:focus { background: #f0f3f6; } nav small { color: #59636e; }
+nav .error { border-color: #cf222e; } nav .warning { border-color: #bf8700; } nav .hint { border-color: #0969da; }
+main { padding: 24px; min-width: 0; } main section { background: #fff; border: 1px solid #d1d9e0; border-radius: 6px; margin: 0 auto 24px; padding: 32px; max-width: 838px; }
+.rc-error { outline: 3px solid #cf222e; outline-offset: 3px; } .rc-warning { outline: 3px solid #bf8700; outline-offset: 3px; }
+.rc-hint { outline: 2px dashed #0969da; outline-offset: 3px; } .rc-here { box-shadow: 0 0 0 9px #ffd33d; }
+@media (max-width: 800px) { body { display: block; } nav { position: static; height: auto; } }
+"""  # noqa: E501
+_SCRIPT = """
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
+  document.querySelectorAll(".rc-here").forEach(x => x.classList.remove("rc-here"));
+  const at = [...document.querySelectorAll(`#${b.dataset.page} [data-finding]`)]
+    .filter(x => +x.dataset.finding <= +b.dataset.n).pop();
+  if (at) { at.classList.add("rc-here"); at.scrollIntoView({ block: "center", behavior: "smooth" }); }
+};
+"""
+
+
+def as_html(repo: Repo, found: list[Finding], out: Path) -> str:
+    """One page: the list on the left, every README on the right with marks at the places."""
+    up, nav, main = page.way_up(out, repo.root), [], []
+    for i, doc in enumerate(repo.documents):
+        mine = [f for f in found if f.file == doc.name]
+        nav.append(f"<h2>{h.escape(doc.name)}</h2>")
+        nav += [
+            f'<button class="{f.level}" data-page="p{i}" data-n="{n}">{h.escape(f.message)}<br>'
+            f"<small>line {f.line}, {f.rule}</small></button>"
+            for n, f in enumerate(mine)
+        ]
+        text_ = page.mark(page.body(doc, up), mine)
+        main.append(f'<section id="p{i}"><article class="markdown-body">{text_}</article></section>')
+    others = [f for f in found if f.file not in {d.name for d in repo.documents}]
+    if others:
+        nav.append("<h2>Other files</h2>")
+        nav += [
+            f'<button class="{f.level}">{h.escape(f.file)}: {h.escape(f.message)}<br><small>{f.rule}</small></button>'
+            for f in others
+        ]
+    return (
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        f"<title>README check</title><style>{page.styles('light')}{page.BOX}{_LOOK}</style>"
+        f"<nav><h1>README check</h1><small>{summary(found)}</small>{''.join(nav)}</nav>"
+        f"<main>{''.join(main)}</main><script>{_SCRIPT}</script></html>"
+    )

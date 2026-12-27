@@ -49,7 +49,7 @@ class Slugs:
 
 
 def clean(html: str, line: int | None = None) -> str:
-    """Raw HTML as GitHub lets it through. With `line`, links and pictures get `data-line`, so a finding can be shown."""
+    """Raw HTML as GitHub lets it through. With `line`, links and pictures get `data-line`, for the marks."""
     for name in SWALLOWED:
         html = re.sub(rf"<{name}\b[^>]*>.*?</{name}\s*>", "", html, flags=re.S | re.I)
     html = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), html, flags=re.S)

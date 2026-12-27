@@ -98,7 +98,7 @@ class Document:
 
 
 class _Html(HTMLParser):
-    """Sends the tags of raw HTML to the reader. One parser for the file, because tags may open and close in two pieces."""
+    """Sends the tags of raw HTML to the reader. One parser for all, a tag may close in another piece."""
 
     def __init__(self, reader: _Reader) -> None:
         super().__init__(convert_charrefs=True)

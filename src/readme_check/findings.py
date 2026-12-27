@@ -1,0 +1,101 @@
+"""One finding, the list of rules, and what a rule is called with."""
+
+from __future__ import annotations
+
+import subprocess
+from collections.abc import Callable, Iterator
+from dataclasses import asdict, dataclass
+from functools import cached_property
+from pathlib import Path
+
+from . import media
+from .config import Config
+from .document import Document
+
+LEVELS = ("error", "warning", "hint")
+
+
+@dataclass(frozen=True)
+class Finding:
+    """A problem: where it is, which rule found it, what to do."""
+
+    file: str
+    line: int
+    rule: str
+    level: str
+    message: str
+
+    def as_dict(self) -> dict[str, str | int]:
+        """For JSON."""
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class Rule:
+    """A check. The function gives (file, line, message)."""
+
+    name: str
+    level: str
+    about: str
+    run: Callable[[Repo], Iterator[tuple[str, int, str]]]
+
+
+RULES: dict[str, Rule] = {}
+
+
+def rule(name: str, level: str, about: str) -> Callable:
+    """Put a function into the list of rules."""
+
+    def add(function: Callable) -> Callable:
+        RULES[name] = Rule(name, level, about, function)
+        return function
+
+    return add
+
+
+class Repo:
+    """A folder with its README files. Everything that costs time is calculated once."""
+
+    def __init__(self, root: Path, config: Config, files: list[Path] | None = None) -> None:
+        self.root, self.config = root.resolve(), config
+        if files is None:
+            files = sorted({p for pattern in config.files for p in self.root.glob(pattern) if p.is_file()})
+        self.documents = [Document.open(p.resolve(), self.root) for p in files]
+        self.documents.sort(key=lambda d: (len(d.name), d.name))
+        self._pictures: dict[Path, media.Picture | None] = {}
+        self._others: dict[Path, Document] = {}
+
+    @cached_property
+    def tracked(self) -> frozenset[str] | None:
+        """Files that git knows, None outside of a git repository."""
+        try:
+            r = subprocess.run(["git", "-C", str(self.root), "ls-files", "-z"], capture_output=True, check=True)
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        return frozenset(r.stdout.decode("utf-8", "replace").split("\0")) - {""} or None
+
+    @cached_property
+    def files(self) -> list[str]:
+        """All files that would be published, from the root."""
+        if self.tracked is not None:
+            return sorted(f for f in self.tracked if (self.root / f).is_file())
+        skip = {".git", ".venv", "venv", "node_modules", "__pycache__"}
+        every = (p.relative_to(self.root) for p in self.root.rglob("*") if p.is_file())
+        return sorted(p.as_posix() for p in every if not skip & set(p.parts))
+
+    @cached_property
+    def folders(self) -> frozenset[str]:
+        """All folders that contain a published file."""
+        return frozenset(q.as_posix() for f in self.files for q in Path(f).parents)
+
+    def picture(self, path: Path) -> media.Picture | None:
+        """Size of a picture, remembered."""
+        if path not in self._pictures:
+            self._pictures[path] = media.measure(path)
+        return self._pictures[path]
+
+    def other(self, path: Path) -> Document:
+        """Another Markdown file that a link points to."""
+        if path not in self._others:
+            self._others[path] = Document.open(path, self.root)
+        return self._others[path]

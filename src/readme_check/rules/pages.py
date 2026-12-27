@@ -1,0 +1,94 @@
+"""The page itself: headings, tables, HTML that GitHub removes."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+
+from ..document import Document, Table
+from ..findings import Repo, rule
+
+Found = Iterator[tuple[str, int, str]]
+
+
+@rule("heading-skip", "warning", "a heading that skips a level, screen readers use the levels for navigation")
+def heading_skip(repo: Repo) -> Found:
+    for doc in repo.documents:
+        last = 0
+        for h in doc.headings:
+            if last and h.level > last + 1:
+                yield doc.name, h.line, f'"{h.text}" has level {h.level} after level {last}'
+            last = h.level
+
+
+def least_width(table: Table) -> float:
+    """Estimate the smallest width of a table in pixels: the longest piece without a gap in every column."""
+    columns = max((len(r) for r in table.rows), default=0)
+    total = 1.0
+    for i in range(columns):
+        cells = [r[i] for r in table.rows if i < len(r)]
+        words = [w for c in cells for w in re.split(r"[\s\u200b]+|(?<=[-/?])(?=\w)", c)]
+        total += max(max((text_width(w) for w in words), default=0), table.pixels.get(i, 0)) + 27
+    return total
+
+
+def text_width(word: str) -> float:
+    """Width of a word at 16 px in a common sans serif, by classes of letters."""
+    narrow, wide = set("iljtfrI.,:;'|!()[]`"), set("mwMW@%")
+    return sum(4.6 if c in narrow else 13.0 if c in wide else 10.6 if c.isupper() else 8.7 for c in word)
+
+
+@rule("wide-table", "hint", "a table that has to be moved sideways on a phone")
+def wide_table(repo: Repo) -> Found:
+    for doc in repo.documents:
+        for table in doc.tables:
+            need = least_width(table)
+            if need > 1.05 * repo.config.phone:
+                yield doc.name, table.line, f"the table needs about {need:.0f} px, a phone has {repo.config.phone}"
+
+
+_DIVIDER = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+
+
+def _cells(row: str) -> int:
+    row = re.sub(r"\\\|", "", row.strip())
+    return len(row.removeprefix("|").removesuffix("|").split("|"))
+
+
+@rule("broken-table", "warning", "lines that look like a table and are shown as text, or cells that GitHub leaves out")
+def broken_table(repo: Repo) -> Found:
+    for doc in repo.documents:
+        inside = _table_lines(doc)
+        for token in doc.tokens:
+            if token.type != "inline" or not token.map or token.map[0] in inside:
+                continue
+            for n, row in enumerate(token.content.split("\n")):
+                if _DIVIDER.match(row):
+                    yield doc.name, token.map[0] + n + 1, "this table is shown as text: compare the number of columns"
+        for start, stop in _tables(doc):
+            columns = _cells(doc.lines[start])
+            for n in range(start + 2, min(stop, len(doc.lines))):
+                if "`" not in doc.lines[n] and _cells(doc.lines[n]) > columns:
+                    yield doc.name, n + 1, f"this row has more than {columns} cells, GitHub leaves out the rest"
+
+
+def _tables(doc: Document) -> list[tuple[int, int]]:
+    return [tuple(t.map) for t in doc.tokens if t.type == "table_open" and t.map]  # type: ignore[misc]
+
+
+def _table_lines(doc: Document) -> set[int]:
+    return {n for a, b in _tables(doc) for n in range(a, b)}
+
+
+@rule("dropped-html", "warning", "HTML that GitHub removes")
+def dropped_html(repo: Repo) -> Found:
+    for doc in repo.documents:
+        for d in doc.dropped:
+            yield doc.name, d.line, f"GitHub removes {d.what}"
+
+
+@rule("markdown-in-html", "warning", "Markdown inside an HTML block without an empty line before it")
+def markdown_in_html(repo: Repo) -> Found:
+    for doc in repo.documents:
+        for line in doc.html_markdown:
+            yield doc.name, line, "Markdown is not read here, put an empty line between the HTML tag and the text"

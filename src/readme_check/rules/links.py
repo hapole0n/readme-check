@@ -1,0 +1,79 @@
+"""Relative links, anchors, files that only exist on this computer."""
+
+from __future__ import annotations
+
+import posixpath
+import re
+from collections.abc import Iterator
+from difflib import get_close_matches
+from urllib.parse import unquote, urlsplit
+
+from ..document import Document
+from ..findings import Repo, rule
+
+Found = Iterator[tuple[str, int, str]]
+# Pages of GitHub next to the files: from README.md, ../../releases is https://github.com/OWNER/NAME/releases.
+_SITE = re.compile(
+    r"^\.\./\.\./(actions|commits?|compare|contributors|deployments|discussions|forks|graphs|issues|labels|milestones?"
+    r"|network|packages|projects|pulls?|releases|security|stargazers|tags|tree|blob|raw|watchers|wiki)\b"
+)
+
+
+def outside(address: str) -> bool:
+    """Say if an address has its own host or scheme, `https://...`, `mailto:...`, `//host`."""
+    return bool(re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:|//", address))
+
+
+def target(doc: Document, address: str) -> str:
+    """Path from the root of the repository. `/docs/a.md` begins at the root, as on GitHub."""
+    path = unquote(urlsplit(address).path)
+    folder = "" if path.startswith("/") else posixpath.dirname(doc.name)
+    return posixpath.normpath(posixpath.join(folder, path.lstrip("/"))) if path else doc.name
+
+
+def problem(repo: Repo, doc: Document, address: str) -> str | None:
+    """Say why a relative address does not work on GitHub, None when it does."""
+    if _SITE.match(address):
+        return None
+    path = target(doc, address)
+    if path.startswith(".."):
+        return f"{address} leaves the repository"
+    if path == "." or path in repo.folders or path in repo.files:
+        return None
+    same = next((f for f in [*repo.files, *repo.folders] if f.lower() == path.lower()), None)
+    if same:
+        return f"{address} differs from {same} in upper and lower case, GitHub makes a difference"
+    if (repo.root / path).exists():
+        return f"{address} exists on this computer, but is not in git"
+    near = get_close_matches(path, repo.files, n=1, cutoff=0.75)
+    if not near:
+        near = [f for f in repo.files if posixpath.basename(f) == posixpath.basename(path)][:1]
+    return f"{address} does not exist" + (f", did you mean {near[0]}?" if near else "")
+
+
+@rule("dead-link", "error", "a relative link to a file that is not in the repository")
+def dead_link(repo: Repo) -> Found:
+    for doc in repo.documents:
+        for link in doc.links:
+            if link.href and not link.href.startswith("#") and not outside(link.href):
+                why = problem(repo, doc, link.href)
+                if why:
+                    yield doc.name, link.line, why
+
+
+@rule("dead-anchor", "error", "a link to a heading that does not exist, here or in another Markdown file")
+def dead_anchor(repo: Repo) -> Found:
+    for doc in repo.documents:
+        for link in doc.links:
+            if outside(link.href) or "#" not in link.href or _SITE.match(link.href):
+                continue
+            name, path = unquote(urlsplit(link.href).fragment), target(doc, link.href)
+            if not name or not path.endswith(".md") or (path not in repo.files and path != doc.name):
+                continue
+            there = doc if path == doc.name else repo.other(repo.root / path)
+            names = {h.slug for h in there.headings} | there.anchors
+            if name in names or re.fullmatch(r"L\d+(-L\d+)?|top|readme|fn-?ref.*|fn.*", name):
+                continue
+            near = get_close_matches(name.lower(), sorted(names), n=1, cutoff=0.6)
+            place = "" if there is doc else f" in {path}"
+            yield doc.name, link.line, f"no heading #{name}{place}" + (f", did you mean #{near[0]}?" if near else "")

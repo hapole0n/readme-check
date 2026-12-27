@@ -1,0 +1,82 @@
+"""Command line."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import __version__, browser, online, report
+from .check import allowed, check, order
+from .config import Config, ConfigError
+from .findings import RULES, Repo
+
+
+def _arguments() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="readme-check", description="Shows a README the way GitHub shows it and finds what is broken in it."
+    )
+    p.add_argument("path", nargs="?", default=".", type=Path, help="folder of a repository or one Markdown file")
+    p.add_argument("--format", choices=["text", "json", "github"], default="text", help="github: for GitHub Actions")
+    p.add_argument("--html", type=Path, metavar="FILE", help="write a report: the page with marks and a list")
+    p.add_argument("--pictures", type=Path, metavar="FOLDER", help="photograph the page (needs Playwright)")
+    p.add_argument("--widths", default="1280,1012,390", help="widths of the window for --pictures")
+    p.add_argument("--themes", default="light,dark", help="themes for --pictures")
+    p.add_argument("--words", metavar="FILE", help="list of private words, one per line")
+    p.add_argument("--online", action="store_true", help="ask the servers of all links too")
+    p.add_argument("--ignore", action="append", default=[], metavar="RULE", help="leave out a rule")
+    p.add_argument("--no-hints", action="store_true", help="only errors and warnings")
+    p.add_argument("--strict", action="store_true", help="warnings also give exit code 1")
+    p.add_argument("--rules", action="store_true", help="list the rules")
+    p.add_argument("--version", action="version", version=__version__)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Exit code: 0 nothing serious, 1 errors in the README, 2 the program could not work."""
+    a = _arguments().parse_args(argv)
+    if a.rules:
+        print("\n".join(f"{r.level:<7}  {r.name:<20} {r.about}" for r in RULES.values()))
+        return 0
+    try:
+        return _run(a)
+    except (ConfigError, browser.NoBrowserError) as e:
+        print(f"readme-check: {e}", file=sys.stderr)
+        return 2
+
+
+def _run(a: argparse.Namespace) -> int:
+    path = a.path.resolve()
+    if not path.exists():
+        raise ConfigError(f"{a.path} does not exist")
+    root = path if path.is_dir() else _root(path)
+    config = Config.load(root)
+    config.ignore += a.ignore
+    if a.words:
+        config.words = str(Path(a.words).resolve())
+    repo = Repo(root, config, None if path.is_dir() else [path])
+    if not repo.documents:
+        raise ConfigError(f"no {' or '.join(config.files)} in {a.path}")
+    found = check(repo)
+    if a.online:
+        found = order(repo, found + allowed(repo, online.check(repo)))
+    if a.pictures:
+        widths = [int(x) for x in a.widths.split(",")]
+        files, more = browser.pictures(repo, a.pictures, widths, a.themes.split(","))
+        if min(widths) < 500:  # measured is better than estimated
+            found = [f for f in found if f.rule != "wide-table"]
+        found = order(repo, found + allowed(repo, more))
+        print(f"{len(files)} pictures in {a.pictures}", file=sys.stderr)
+    if a.no_hints:
+        found = [f for f in found if f.level != "hint"]
+    if a.html:
+        a.html.parent.mkdir(parents=True, exist_ok=True)
+        a.html.write_text(report.as_html(repo, found, a.html), encoding="utf-8")
+    print({"text": report.text, "json": report.as_json, "github": report.annotations}[a.format](repo, found))
+    bad = {"error", "warning"} if a.strict else {"error"}
+    return int(any(f.level in bad for f in found))
+
+
+def _root(file: Path) -> Path:
+    """Folder of the repository that contains a file."""
+    return next((p for p in file.parents if (p / ".git").exists()), file.parent)

@@ -1,0 +1,128 @@
+"""The README as a page: HTML with the styles of GitHub, and marks at the places of the findings."""
+
+from __future__ import annotations
+
+import html as h
+import re
+from functools import cache
+from importlib.resources import files
+from pathlib import Path
+
+from markdown_it.renderer import RendererHTML
+
+from . import github
+from .document import Document
+from .findings import Finding
+from .rules.links import outside, target
+
+BOX = """
+body { margin: 0; background: var(--rc-page); }
+.rc-page { box-sizing: border-box; margin: 0 auto; padding: 24px 0; }
+.rc-diagram { border: 1px dashed #888; border-radius: 6px; padding: 24px; text-align: center; opacity: .75; }
+.markdown-body .markdown-alert-title { text-transform: capitalize; }
+"""
+COLOURS = {"light": "#ffffff", "dark": "#0d1117"}
+
+
+@cache
+def styles(theme: str) -> str:
+    """Give the stylesheet for the light or the dark theme."""
+    return (files("readme_check") / "css" / f"github-markdown-{theme}.css").read_text(encoding="utf-8")
+
+
+def column(width: int, wide: int = 838) -> int:
+    """Width of the text: a repository page, the page of one file, a phone."""
+    return wide if width >= 1200 else width - 64 if width >= 768 else width - 32
+
+
+def _html(self: RendererHTML, tokens: list, i: int, options: object, env: object) -> str:
+    return github.clean(tokens[i].content, tokens[i].meta.get("line"))
+
+
+def _fence(self: RendererHTML, tokens: list, i: int, options: object, env: object) -> str:
+    t = tokens[i]
+    kind = (t.info.split() or [""])[0]
+    if kind in {"mermaid", "geojson", "topojson", "stl"}:
+        return f'<div class="rc-diagram">{kind}: GitHub draws this block, the preview does not</div>\n'
+    return f'<div class="highlight"><pre><code>{h.escape(t.content)}</code></pre></div>\n'
+
+
+def body(doc: Document, up: str = "") -> str:
+    """Content of the page. `up` leads from the page to the root of the repository."""
+    md = github.parser()
+    for name, function in (("html_block", _html), ("html_inline", _html), ("fence", _fence)):
+        md.add_render_rule(name, function)
+    tokens, slugs, line = md.parse(doc.source), github.Slugs(), 1
+    for i, t in enumerate(tokens):
+        if t.map:
+            line = t.map[0] + 1
+            t.attrSet("data-line", str(line))
+        if t.type == "heading_open":
+            words = "".join(c.content for c in tokens[i + 1].children or [] if c.type in {"text", "code_inline"})
+            t.attrSet("id", slugs.add(words))
+        t.meta["line"] = line
+        inner = line
+        for c in t.children or []:
+            c.meta["line"] = inner
+            if c.type in {"image", "link_open"}:
+                c.attrSet("data-line", str(inner))
+            inner += c.type in {"softbreak", "hardbreak"} or c.content.count("\n") * (c.type == "html_inline")
+    page = md.renderer.render(tokens, md.options, {})
+    return re.sub(r'(\s(?:src|srcset|href)=)(["\'])([^"\']*)\2', lambda m: _address(doc, up, m), page)
+
+
+def _address(doc: Document, up: str, m: re.Match) -> str:
+    out = []
+    for part in m[3].split(",") if "srcset" in m[1] else [m[3]]:
+        address, _, size = part.strip().partition(" ")
+        if address and not address.startswith("#") and not outside(address):
+            anchor = "#" + address.split("#", 1)[1] if "#" in address else ""
+            address = up + target(doc, h.unescape(address)) + anchor
+        out.append(f"{address} {size}".strip())
+    return f"{m[1]}{m[2]}{', '.join(out)}{m[2]}"
+
+
+_ELEMENT = re.compile(r'<(\w+)\b[^>]*\bdata-line="(\d+)"[^>]*>')
+_LINKS, _PICTURES = {"dead-link", "dead-anchor", "dead-url"}, {"missing-picture", "no-alt", "film-as-picture"}
+
+
+def mark(page: str, found: list[Finding]) -> str:
+    """Give the element of every finding the class of its level and, if it has none, an id."""
+    elements = list(_ELEMENT.finditer(page))
+    marks: dict[int, list[tuple[int, Finding]]] = {}
+    for n, f in enumerate(found):
+        kind = {"a"} if f.rule in _LINKS else {"img"} if f.rule in _PICTURES or "picture" in f.rule else set()
+        same = [m for m in elements if int(m[2]) == f.line and m[1] in kind]
+        address = f.message.split(" ")[0].rsplit("/", 1)[-1]
+        best = next((m for m in same if address and address in m[0]), same[0] if same else None)
+        if best is None:
+            before = [m for m in elements if int(m[2]) <= f.line and m[1] not in {"a", "img"}]
+            best = max(before, key=lambda m: (int(m[2]), m.start()), default=None)
+        if best is not None:
+            marks.setdefault(best.start(), []).append((n, f))
+    for m in reversed(elements):
+        if m.start() in marks:
+            n, f = marks[m.start()][0]
+            title = h.escape("; ".join(x.message for _, x in marks[m.start()]))
+            new = f'{m[0][:-1]} class="rc-{f.level}" data-finding="{n}" title="{title}">'
+            page = page[: m.start()] + new + page[m.end() :]
+    return page
+
+
+def whole(doc: Document, theme: str, width: int, up: str = "", wide: int = 838) -> str:
+    """Give a complete HTML page for one README, one theme and one width of the window."""
+    return (
+        f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{h.escape(doc.name)}</title>'
+        f"<style>{styles(theme)}{BOX.replace('var(--rc-page)', COLOURS[theme])}</style>"
+        f'<div class="rc-page" style="width:{column(width, wide)}px;max-width:100%">'
+        f'<article class="markdown-body">{body(doc, up)}</article></div></html>'
+    )
+
+
+def way_up(page: Path, root: Path) -> str:
+    """Relative way from the folder of a page to the root of the repository, with a slash at the end."""
+    try:
+        parts = page.resolve().parent.relative_to(root.resolve()).parts
+        return "../" * len(parts)
+    except ValueError:
+        return root.resolve().as_uri() + "/"
