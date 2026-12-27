@@ -156,7 +156,9 @@ def banner() -> None:
         if tip:
             rows = wrap(s, tip["message"], 262)
             box = Box(a.x + 60, 0, 276, 15 * len(rows) + 9)
-            box.y = py + r + 12 if py + r + 14 + box.h < a.b else py - r - 12 - box.h
+            box.y = (
+                py + r + 34 if py + r + 36 + box.h < a.b else py - r - 12 - box.h
+            )  # below the handle or above the glass
             s.rect(box, BLACK)
             s.rect(box.pad(1), TIP)
             s.lines(box.x + 7, box.y + 5, rows)
