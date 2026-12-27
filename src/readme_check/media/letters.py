@@ -130,10 +130,13 @@ def _lines(shapes: set[Box], least: int = 8) -> list[float]:
                 below[:] = set(below) - set(line)
             elif 2 <= len(line) <= 6:
                 rest += line
-        digits = _digits(rest)  # numbers along the axis of a chart: far from each other, all of the same height
-        if len(digits) >= least and _is_text(digits):
-            out.append((digits[0][3] - digits[0][1]) * DIGIT)
-            below[:] = set(below) - set(digits)
+        same = _same_height(rest)  # single words, or numbers along the axis of a chart
+        if len(same) >= least and _is_text(same):
+            height, higher = same[0][3] - same[0][1], len(rest) - len(same)
+            out.append(
+                float(height) if higher > len(rest) / 8 else height * DIGIT
+            )  # digits have no `b` or `l` among them
+            below[:] = set(below) - set(same)
     return out
 
 
@@ -141,7 +144,7 @@ def _is_text(line: list[Box]) -> bool:
     return len({s[2] - s[0] for s in line}) >= 3  # shapes of the same width are a pattern
 
 
-def _digits(shapes: list[Box]) -> list[Box]:
+def _same_height(shapes: list[Box]) -> list[Box]:
     """The largest group of shapes that differ in height by one pixel at most."""
     heights = Counter(s[3] - s[1] for s in shapes)
     best = max(heights, key=lambda h: heights[h] + heights.get(h + 1, 0), default=0)
@@ -153,7 +156,7 @@ def _chains(row: list[Box]) -> Iterator[list[Box]]:
     line = row[:1]
     for s in row[1:]:
         size = line[-1][3] - line[-1][1]
-        if s[0] - line[-1][2] > 1.2 * size or not 0.45 <= (s[3] - s[1]) / size <= 2.2:
+        if s[0] - line[-1][2] > 1.6 * size or not 0.45 <= (s[3] - s[1]) / size <= 2.2:
             yield line
             line = []
         line.append(s)
