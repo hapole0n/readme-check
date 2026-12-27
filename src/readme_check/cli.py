@@ -25,6 +25,7 @@ def _arguments() -> argparse.ArgumentParser:
     p.add_argument("--words", metavar="FILE", help="list of private words, one per line")
     p.add_argument("--online", action="store_true", help="ask the servers of all links too")
     p.add_argument("--ignore", action="append", default=[], metavar="RULE", help="leave out a rule")
+    p.add_argument("--all", action="store_true", help="write every finding, not only five of a kind in one file")
     p.add_argument("--no-hints", action="store_true", help="only errors and warnings")
     p.add_argument("--strict", action="store_true", help="warnings also give exit code 1")
     p.add_argument("--rules", action="store_true", help="list the rules")
@@ -72,7 +73,10 @@ def _run(a: argparse.Namespace) -> int:
     if a.html:
         a.html.parent.mkdir(parents=True, exist_ok=True)
         a.html.write_text(report.as_html(repo, found, a.html), encoding="utf-8")
-    print({"text": report.text, "json": report.as_json, "github": report.annotations}[a.format](repo, found))
+    if a.format == "text":
+        print(report.text(repo, found, len(found) if a.all else 5))
+    else:
+        print({"json": report.as_json, "github": report.annotations}[a.format](repo, found))
     bad = {"error", "warning"} if a.strict else {"error"}
     return int(any(f.level in bad for f in found))
 

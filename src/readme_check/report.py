@@ -17,18 +17,21 @@ def summary(found: list[Finding]) -> str:
     return ", ".join(f"{n[x]} {x}{'' if n[x] == 1 else 's'}" for x in LEVELS)
 
 
-def text(repo: Repo, found: list[Finding]) -> str:
-    """For a terminal."""
+def text(repo: Repo, found: list[Finding], most: int = 5) -> str:
+    """For a terminal. Of every rule at most `most` findings are written for one file, the others are counted."""
     if not found:
         return f"{', '.join(d.name for d in repo.documents)}: nothing found"
-    wide = max(len(f.rule) for f in found)
-    rows, last = [], None
-    for f in found:
-        if f.file != last:
-            rows.append(("" if last is None else "\n") + f.file)
-            last = f.file
-        rows.append(f"{f.line or '-':>5}  {f.level:<7}  {f.rule:<{wide}}  {f.message}")
-    return "\n".join([*rows, "", summary(found)])
+    wide, rows = max(len(f.rule) for f in found), []
+    for name in dict.fromkeys(f.file for f in found):
+        mine, seen = [f for f in found if f.file == name], Counter()
+        rows.append(name)
+        for f in mine:
+            seen[f.rule] += 1
+            if seen[f.rule] <= most:
+                rows.append(f"{f.line or '-':>5}  {f.level:<7}  {f.rule:<{wide}}  {f.message}")
+        rows += [f"{'':>14}  {r:<{wide}}  and {n - most} more, --all shows them" for r, n in seen.items() if n > most]
+        rows.append("")
+    return "\n".join([*rows, summary(found)])
 
 
 def as_json(repo: Repo, found: list[Finding]) -> str:

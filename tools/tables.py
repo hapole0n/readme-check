@@ -8,8 +8,10 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
+from io import BytesIO
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from readme_check import page
@@ -23,7 +25,9 @@ rows = []
 with sync_playwright() as p, tempfile.TemporaryDirectory() as temp:
     browser = p.chromium.launch()
     tab = browser.new_page(viewport={"width": 390, "height": 800})
-    tab.route("http*://**", lambda r: r.abort())
+    square = BytesIO()
+    Image.new("RGB", (100, 100)).save(square, "PNG")  # stands for all pictures from other servers
+    tab.route("http*://**", lambda r: r.fulfill(body=square.getvalue(), content_type="image/png"))
     for file in files:
         doc = Document(file.read_text(encoding="utf-8", errors="replace"), file.name)
         if not doc.tables:
@@ -33,8 +37,8 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as temp:
         tab.goto(html.as_uri())
         for line, need, has, images in tab.evaluate(WIDTHS):
             table = next((t for t in doc.tables if t.line == line), None)
-            if table and not images:  # pictures from other servers are not loaded, so their width is not known
-                rows.append([file.name, line, need, has, round(least_width(table))])
+            if table:
+                rows.append([file.name, line, need, has, round(least_width(table)), images])
     browser.close()
 wide = [r[2] > r[3] + 1 for r in rows]
 says = [r[4] > 1.05 * 358 for r in rows]

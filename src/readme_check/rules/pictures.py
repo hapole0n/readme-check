@@ -62,11 +62,11 @@ def film_as_picture(repo: Repo) -> Found:
                 yield doc.name, image.line, f"{image.src} is a film, use a GIF, WebP or AVIF, or link to the film"
 
 
-@rule("no-alt", "warning", "a picture without a description for people who do not see it")
+@rule("no-alt", "warning", 'a picture without a description for people who do not see it. alt="" says: decoration')
 def no_alt(repo: Repo) -> Found:
     for doc in repo.documents:
         for image in doc.images:
-            if image.alt is None or not image.alt.strip():
+            if image.silent:
                 yield doc.name, image.line, f"{image.src} has no alt text"
 
 

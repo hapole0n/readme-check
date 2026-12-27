@@ -31,6 +31,15 @@ def test_text_and_exit_code(make, capsys):
     assert out[-1] == "1 error, 2 warnings, 0 hints"
 
 
+def test_five_of_a_kind(make, capsys):
+    root = make({"README.md": "".join(f"[a](b{i}.md)\n" for i in range(8))}).root
+    main([str(root)])
+    out = capsys.readouterr().out
+    assert (out.count("does not exist"), "and 3 more, --all shows them" in out, "8 errors" in out) == (5, True, True)
+    main([str(root), "--all"])
+    assert capsys.readouterr().out.count("does not exist") == 8
+
+
 def test_only_warnings(make):
     root = make({**BAD, "b.md": "x"}).root
     assert main([str(root)]) == 0

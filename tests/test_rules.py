@@ -38,6 +38,11 @@ SAMPLES = {
         "README.md", 1, "did you mean #how-to-install?",
         {"README.md": "[a](#how-to-install)\n\n# How to install?"},
     ),
+    "anchor-case": (
+        {"README.md": "[a](#Green)\n\n# Green"},
+        "README.md", 1, "#Green is called #green",
+        {"README.md": "[a](#green)\n\n# Green"},
+    ),
     "missing-picture": (
         {"README.md": "\n\n![a cup](Cup.png)", "cup.png": picture()},
         "README.md", 3, "differs from cup.png in upper and lower case",
@@ -319,3 +324,11 @@ def test_language_with_a_heading_less(make):
     assert [m for _, _, _, m in found(repo)] == [
         'there is no heading 3, in README.md it is "China" (2 headings here, 3 there)'
     ]
+
+
+def test_decoration_needs_no_description(make):
+    text = (
+        '<img src="a.png" alt=""> Tea\n\n<a href="#tea"><img src="a.png" alt=""></a>\n\n<a href="#tea">b</a>\n'
+        '<img src="a.png" alt="">\n\n![](a.png)\n\n# Tea'
+    )
+    assert [line for _, _, line, _ in found(make({"README.md": text, "a.png": picture()}), "no-alt")] == [3, 8]

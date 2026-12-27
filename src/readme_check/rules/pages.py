@@ -28,7 +28,7 @@ def least_width(table: Table) -> float:
     for i in range(columns):
         cells = [r[i] for r in table.rows if i < len(r)]
         words = [w for c in cells for w in re.split(r"[\s\u200b]+|(?<=[-/?])(?=\w)", c)]
-        total += max(max((text_width(w) for w in words), default=0), table.pixels.get(i, 0)) + 27
+        total += max((text_width(w) for w in words), default=0) + 27  # pictures shrink, they need nothing
     return total
 
 

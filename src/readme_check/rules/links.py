@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from difflib import get_close_matches
 from urllib.parse import unquote, urlsplit
 
-from ..document import Document
+from ..document import Document, Link
 from ..findings import Repo, rule
 
 Found = Iterator[tuple[str, int, str]]
@@ -66,19 +66,29 @@ def dead_link(repo: Repo) -> Found:
                     yield doc.name, link.line, why
 
 
-@rule("dead-anchor", "error", "a link to a heading that does not exist, here or in another Markdown file")
-def dead_anchor(repo: Repo) -> Found:
+def _anchors(repo: Repo) -> Iterator[tuple[Document, Link, str, str, set[str]]]:
+    """All links to a place in a Markdown file: the name of the place, the file, the names that exist there."""
     for doc in repo.documents:
         for link in doc.links:
             if "#" not in link.href or outside(link.href):
                 continue
             name, path = unquote(urlsplit(link.href).fragment).removeprefix("user-content-"), target(doc, link.href)
-            if not name or not path.endswith(".md") or path not in repo.names | {doc.name}:
-                continue
-            there = doc if path == doc.name else repo.other(repo.root / path)
-            names = {h.slug for h in there.headings} | there.anchors
-            if name in names or _OWN.fullmatch(name):
-                continue
-            place = "" if there is doc else f" in {path}"
+            if name and path.endswith(".md") and path in repo.names | {doc.name} and not _OWN.fullmatch(name):
+                there = doc if path == doc.name else repo.other(repo.root / path)
+                yield doc, link, name, path, {h.slug for h in there.headings} | there.anchors
+
+
+@rule("dead-anchor", "error", "a link to a heading that does not exist, here or in another Markdown file")
+def dead_anchor(repo: Repo) -> Found:
+    for doc, link, name, path, names in _anchors(repo):
+        if name not in names and name.lower() not in names:
+            place = "" if path == doc.name else f" in {path}"
             near = get_close_matches(name.lower(), sorted(names), n=1, cutoff=0.6)
             yield doc.name, link.line, f"no heading #{name}{place}" + (f", did you mean #{near[0]}?" if near else "")
+
+
+@rule("anchor-case", "hint", "a link to a heading with capital letters, the names of headings have none")
+def anchor_case(repo: Repo) -> Found:
+    for doc, link, name, _, names in _anchors(repo):
+        if name not in names and name.lower() in names:
+            yield doc.name, link.line, f"#{name} is called #{name.lower()}"

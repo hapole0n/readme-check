@@ -36,22 +36,25 @@ class Link:
 
 @dataclass
 class Image:
-    """A picture. `alt` is None when the attribute is missing, `sources` are the files of `<picture>`."""
+    """A picture. `sources` are the files of `<picture>`, `silent` says that it was left without a description.
+
+    `alt=""` in HTML says that a picture is only decoration. That is fine, but not when the picture is a link.
+    """
 
     src: str
     line: int
-    alt: str | None = None
+    alt: str = ""
+    silent: bool = False
     width: str | None = None
     sources: list[tuple[str, int, str]] = field(default_factory=list)  # address, line, type
 
 
 @dataclass
 class Table:
-    """A table as text. `pixels` holds the width of the widest picture in every column."""
+    """A table as text."""
 
     line: int
     rows: list[list[str]] = field(default_factory=list)
-    pixels: dict[int, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -130,7 +133,7 @@ _MARKDOWN = re.compile(r"\*\*[^*\s][^*]*\*\*|!?\[[^\]]+\]\([^)\s]+\)|^\s{0,3}#{1
 class _Reader:
     def __init__(self, doc: Document) -> None:
         self.doc, self.html, self.slugs = doc, _Html(self), github.Slugs()
-        self.bold = self.code = self.swallowed = 0
+        self.bold = self.code = self.link = self.swallowed = 0
         self.heading: tuple[int, int, list[str]] | None = None
         self.table: Table | None = None
         self.picture: list[tuple[str, int, str]] | None = None
@@ -195,6 +198,7 @@ class _Reader:
         elif re.fullmatch(r"h[1-6]", tag):
             self.heading = (int(tag[1]), line, [])
         elif tag == "a" and "href" in attrs:
+            self.link = 1
             doc.links.append(Link(attrs["href"], line))
         elif tag == "picture":
             self.picture = []
@@ -203,13 +207,9 @@ class _Reader:
                 if address.strip():
                     self.picture.append((address.split()[0], line, attrs.get("type", "")))
         elif tag == "img":
-            image = Image(attrs.get("src", ""), line, attrs.get("alt"), attrs.get("width"), self.picture or [])
-            doc.images.append(image)
-            if self.heading:
-                self.heading[2].append("")
-            if self.table and self.table.rows and self.table.rows[-1] and (image.width or "").isdigit():
-                column = len(self.table.rows[-1]) - 1
-                self.table.pixels[column] = max(self.table.pixels.get(column, 0), int(image.width or 0))
+            alt = attrs.get("alt", "").strip()
+            silent = not alt and ("alt" not in attrs or not html or bool(self.link))
+            doc.images.append(Image(attrs.get("src", ""), line, alt, silent, attrs.get("width"), self.picture or []))
         elif tag == "table":
             self.table = Table(line)
             doc.tables.append(self.table)
@@ -230,6 +230,8 @@ class _Reader:
             text = "".join(words).strip()
             self.doc.headings.append(Heading(level, text, self.slugs.add(text), line))
             self.heading = None
+        elif tag == "a":
+            self.link = 0
         elif tag == "table":
             self.table = None
         elif tag == "picture":
