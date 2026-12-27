@@ -76,6 +76,13 @@ def test_problems_of_the_program_itself(make, tmp_path, capsys):
         assert message in capsys.readouterr().err
 
 
+def test_private_list_that_is_not_here(make, tmp_path, capsys):
+    root = make({"README.md": "x", ".readme-check.toml": 'words = "~/surely-not-here.txt"'}).root
+    assert main([str(root)]) == 0
+    assert "private words are not checked" in capsys.readouterr().err
+    assert main([str(root), "--words", str(tmp_path / "nothing.txt")]) == 2
+
+
 def test_settings_in_pyproject(make):
     files = {"README.md": "a - b", "pyproject.toml": '[tool.readme-check]\navoid = [" - "]\nmax-picture-mb = 3'}
     repo = make(files)

@@ -232,7 +232,7 @@ def test_dark_picture_is_checked_too(make):
 
 
 def test_row_with_too_many_cells(make):
-    repo = make({"README.md": TABLE + "| 1 | 2 | 3 |\n| 1 \\| 2 | 3 |"})
+    repo = make({"README.md": TABLE + "| 1 | `2 | 3` |\n| 1 \\| 2 | `3 \\| 4` |"})
     assert [(line, m) for _, _, line, m in found(repo)] == [
         (3, "this row has more than 2 cells, GitHub leaves out the rest")
     ]
@@ -339,3 +339,20 @@ def test_decoration_needs_no_description(make):
         '<img src="a.png" alt="">\n\n![](a.png)\n\n# Tea'
     )
     assert [line for _, _, line, _ in found(make({"README.md": text, "a.png": picture()}), "no-alt")] == [3, 8]
+
+
+def test_home_folders_of_nobody(make):
+    text = "/home/user/tea /Users/runner/tea https://example.com/home/anna C:\\Users\\Public\\tea `/home/<you>/tea`"
+    assert found(make({"README.md": text})) == []
+    assert [line for _, _, line, _ in found(make({"README.md": f"a\n`{HOME}/x`\nfile://{HOME}"}))] == [2, 3]
+
+
+def test_film_uploaded_to_github(make):
+    text = '<video src="https://github.com/user-attachments/assets/1"></video>\n\n<video src="tea.mp4"></video>'
+    assert [(line, m) for _, _, line, m in found(make({"README.md": text}))] == [(3, "GitHub removes <video>")]
+
+
+def test_placeholder_that_disappears(make):
+    assert found(make({"README.md": "Write <name> or `<name>`"})) == [
+        ("dropped-html", "README.md", 1, "GitHub removes <name>")
+    ]

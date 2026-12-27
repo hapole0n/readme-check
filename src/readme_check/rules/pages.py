@@ -69,7 +69,7 @@ def broken_table(repo: Repo) -> Found:
         for start, stop in _tables(doc):
             columns = _cells(doc.lines[start])
             for n in range(start + 2, min(stop, len(doc.lines))):
-                if "`" not in doc.lines[n] and _cells(doc.lines[n]) > columns:
+                if _cells(doc.lines[n]) > columns:  # a | in code ends a cell too, only \\| does not
                     yield doc.name, n + 1, f"this row has more than {columns} cells, GitHub leaves out the rest"
 
 

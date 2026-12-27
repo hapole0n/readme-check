@@ -55,9 +55,12 @@ def _run(a: argparse.Namespace) -> int:
     config.ignore += a.ignore
     if a.words:
         config.words = str(Path(a.words).resolve())
+    elif config.words and not (root / Path(config.words).expanduser()).is_file():  # a private list is not everywhere
+        print(f"readme-check: {config.words} does not exist here, private words are not checked", file=sys.stderr)
+        config.words = ""
     repo = Repo(root, config, config.readmes(path) if path.is_dir() else [path])
     if not repo.documents:
-        raise ConfigError(f"no {' or '.join(config.files)} in {a.path}")
+        raise ConfigError(f"no README.md in {a.path}")
     found = check(repo)
     if a.online:
         found = order(repo, found + allowed(repo, online.check(repo)))

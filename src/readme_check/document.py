@@ -187,7 +187,8 @@ class _Reader:
             if tag in github.SWALLOWED:
                 self.swallowed += 1
             if tag not in github.ALLOWED:
-                doc.dropped.append(Dropped(f"<{tag}>", line))
+                if tag != "video" or "github" not in attrs.get("src", ""):  # films uploaded to GitHub are played
+                    doc.dropped.append(Dropped(f"<{tag}>", line))
                 return
             doc.dropped += [Dropped(f"{a}= in <{tag}>", line) for a in attrs if a in github.DROPPED_ATTRIBUTES]
             doc.anchors |= {attrs[a] for a in ("id", "name") if attrs.get(a)}
