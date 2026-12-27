@@ -7,12 +7,13 @@ import re
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
+from urllib.parse import quote
 
 from markdown_it.renderer import RendererHTML
 
 from . import github
 from .document import Document
-from .findings import Finding
+from .findings import LEVELS, Finding
 from .rules.links import outside, target
 from .rules.pictures import PICTURE_RULES
 
@@ -78,7 +79,7 @@ def _address(doc: Document, up: str, m: re.Match) -> str:
         address, _, size = part.strip().partition(" ")
         if address and not address.startswith("#") and not outside(address):
             anchor = "#" + address.split("#", 1)[1] if "#" in address else ""
-            address = up + target(doc, h.unescape(address)) + anchor
+            address = up + quote(target(doc, h.unescape(address))) + anchor
         out.append(f"{address} {size}".strip())
     return f"{m[1]}{m[2]}{', '.join(out)}{m[2]}"
 
@@ -88,14 +89,14 @@ _LINKS = {"dead-link", "dead-anchor", "dead-url"}
 
 
 def mark(page: str, found: list[Finding]) -> str:
-    """Give the element of every finding the class of its level and, if it has none, an id."""
+    """Give the element of every finding `data-finding` with its number, `data-level` and the message as a title."""
     elements = list(_ELEMENT.finditer(page))
     marks: dict[int, list[tuple[int, Finding]]] = {}
     for n, f in enumerate(found):
         kind = {"a"} if f.rule in _LINKS else {"img"} if f.rule in PICTURE_RULES | {"broken-picture"} else set()
         same = [m for m in elements if int(m[2]) == f.line and m[1] in kind]
-        address = f.message.split(" ")[0].rsplit("/", 1)[-1]
-        best = next((m for m in same if address and address in m[0]), same[0] if same else None)
+        names = [w.rsplit("/", 1)[-1].strip(",:?") + '"' for w in f.message.split()]  # the message contains the address
+        best = next((m for name in names for m in same if name in m[0]), same[0] if same else None)
         if best is None:
             before = [m for m in elements if int(m[2]) <= f.line and m[1] not in {"a", "img"}]
             best = max(before, key=lambda m: (int(m[2]), m.start()), default=None)
@@ -103,9 +104,10 @@ def mark(page: str, found: list[Finding]) -> str:
             marks.setdefault(best.start(), []).append((n, f))
     for m in reversed(elements):
         if m.start() in marks:
-            n, f = marks[m.start()][0]
-            title = h.escape("; ".join(x.message for _, x in marks[m.start()]))
-            new = f'{m[0][:-1]} class="rc-{f.level}" data-finding="{n}" title="{title}">'
+            mine = marks[m.start()]
+            title, numbers = h.escape("; ".join(f.message for _, f in mine)), " ".join(str(n) for n, _ in mine)
+            level = min((f.level for _, f in mine), key=LEVELS.index)
+            new = f'{m[0].rstrip(" />")} data-level="{level}" data-finding="{numbers}" title="{title}">'
             page = page[: m.start()] + new + page[m.end() :]
     return page
 

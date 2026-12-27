@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import posixpath
 import re
-from collections import Counter
 from collections.abc import Iterator
 
 from ..document import Document
@@ -34,7 +33,7 @@ def pairs(repo: Repo) -> Iterator[tuple[Document, Document]]:
             yield main, doc
 
 
-def _picture(doc: Document, src: str) -> str:
+def _picture(src: str) -> str:
     """`banner.pl.png` counts as `banner.png`."""
     return re.sub(r"[._-][a-z]{2}(?=\.\w+$)", "", posixpath.basename(src.split("?")[0]).lower())
 
@@ -46,15 +45,11 @@ def structure(repo: Repo) -> Found:
         if a != b:
             yield doc.name, *_headings(main, doc, a, b)
         ours, theirs = ([i for i in d.images if not outside(i.src)] for d in (doc, main))  # badges are often translated
-        x, y = (Counter(_picture(d, i.src) for i in images) for d, images in ((main, theirs), (doc, ours)))
-        for image in theirs:
-            if (x - y)[_picture(main, image.src)] and (name := _picture(main, image.src)) in x:
-                yield doc.name, 1, f"{name} is shown in {main.name}, line {image.line}, and not here"
-                del x[name]
-        for image in ours:
-            name = _picture(doc, image.src)
-            if name not in {_picture(main, i.src) for i in theirs}:
-                yield doc.name, image.line, f"{name} is not shown in {main.name}"
+        here, there = ({_picture(i.src): i.line for i in reversed(images)} for images in (ours, theirs))
+        for name in there.keys() - here.keys():
+            yield doc.name, 1, f"{name} is shown in {main.name}, line {there[name]}, and not here"
+        for name in here.keys() - there.keys():
+            yield doc.name, here[name], f"{name} is not shown in {main.name}"
         for what, p, q in (
             ("tables", len(main.tables), len(doc.tables)),
             ("blocks of code", len(main.code_blocks), len(doc.code_blocks)),

@@ -19,7 +19,8 @@ from readme_check.findings import Repo
 
 HERE, OUT = Path(__file__).resolve().parent.parent, Path(sys.argv[1])
 PLACES = """() => [...document.querySelectorAll("[data-finding]")].map(e => {
-  const r = e.getBoundingClientRect(); return [+e.dataset.finding, r.x, r.y, r.width, r.height]; })"""
+  const r = e.getBoundingClientRect();
+  return e.dataset.finding.split(" ").map(n => [+n, r.x, r.y, r.width, r.height]); }).flat()"""
 
 
 def main() -> None:

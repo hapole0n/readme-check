@@ -66,6 +66,8 @@ def _run(a: argparse.Namespace) -> int:
         files, more = browser.pictures(repo, a.pictures, widths, a.themes.split(","))
         if min(widths) < 500:  # measured is better than estimated
             found = [f for f in found if f.rule != "wide-table"]
+        known = {(f.file, f.line) for f in found if f.rule in {"missing-picture", "film-as-picture"}}
+        more = [f for f in more if f.rule != "broken-picture" or (f.file, f.line) not in known]
         found = order(repo, found + allowed(repo, more))
         print(f"{len(files)} pictures in {a.pictures}", file=sys.stderr)
     if a.no_hints:

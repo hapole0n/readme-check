@@ -88,18 +88,19 @@ def test_html_report(make, tmp_path):
     out = tmp_path / "repo" / "out" / "report.html"
     main([str(repo.root), "--html", str(out)])
     html = out.read_text()
-    assert re.search(r'<h3[^>]*data-line="3"[^>]*class="rc-warning"', html)
-    assert re.search(r'<a [^>]*class="rc-error"[^>]*title="b.md does not exist"', html)
-    assert re.search(r'<img [^>]*src="../cup.png"[^>]*class="rc-warning"', html)
+    assert re.search(r'<h3[^>]*data-line="3"[^>]*data-level="warning"', html)
+    assert re.search(r'<a [^>]*data-level="error"[^>]*title="b.md does not exist"', html)
+    assert re.search(r'<img [^>]*src="../cup.png"[^>]*data-level="warning"', html)
     assert html.count("<button") == 3
     assert str(tmp_path) not in html
 
 
 def test_marks_choose_the_right_element(make):
-    text = "[good](README.md) and [bad](x.md)"
-    repo = make({"README.md": text})
+    text = "[good](README.md) [good](#bad-news) [bad](x.md) [bad](#bad)\n\n- [x] on **87** beans\n\n# Bad news"
+    repo = make({"README.md": text, "results.json": '{"a": 1}'})
     html = page.mark(page.body(repo.documents[0]), check(repo))
-    assert re.findall(r'href="(\S+)"[^>]*class="rc-error"', html) == ["x.md"]
+    assert re.findall(r'href="(\S+)"[^>]*data-level="error"', html) == ["x.md", "#bad"]
+    assert re.search(r'<li [^>]*data-line="3"[^>]*data-level="hint" data-finding="2"', html)
 
 
 def test_page_keeps_links_in_order():

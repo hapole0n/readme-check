@@ -69,15 +69,14 @@ nav button { display: block; width: 100%; text-align: left; font: inherit; backg
 nav button:hover, nav button:focus { background: #f0f3f6; } nav small { color: #59636e; }
 nav .error { border-color: #cf222e; } nav .warning { border-color: #bf8700; } nav .hint { border-color: #0969da; }
 main { padding: 24px; min-width: 0; } main section { background: #fff; border: 1px solid #d1d9e0; border-radius: 6px; margin: 0 auto 24px; padding: 32px; max-width: 838px; }
-.rc-error { outline: 3px solid #cf222e; outline-offset: 3px; } .rc-warning { outline: 3px solid #bf8700; outline-offset: 3px; }
-.rc-hint { outline: 2px dashed #0969da; outline-offset: 3px; } .rc-here { box-shadow: 0 0 0 9px #ffd33d; }
+[data-level] { outline: 3px solid #cf222e; outline-offset: 3px; } [data-level=warning] { outline-color: #bf8700; }
+[data-level=hint] { outline: 2px dashed #0969da; } .rc-here { box-shadow: 0 0 0 9px #ffd33d; }
 @media (max-width: 800px) { body { display: block; } nav { position: static; height: auto; } }
 """  # noqa: E501
 _SCRIPT = """
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
   document.querySelectorAll(".rc-here").forEach(x => x.classList.remove("rc-here"));
-  const at = [...document.querySelectorAll(`#${b.dataset.page} [data-finding]`)]
-    .filter(x => +x.dataset.finding <= +b.dataset.n).pop();
+  const at = document.querySelector(`#${b.dataset.page} [data-finding~="${b.dataset.n}"]`);
   if (at) { at.classList.add("rc-here"); at.scrollIntoView({ block: "center", behavior: "smooth" }); }
 };
 """
