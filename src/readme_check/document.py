@@ -38,7 +38,7 @@ class Link:
 class Image:
     """A picture. `sources` are the files of `<picture>`, `silent` says that it was left without a description.
 
-    `alt=""` in HTML says that a picture is only decoration. That is fine, but not when the picture is a link.
+    `alt=""` in HTML says that a picture is only decoration. That is fine, except when it is all that a link contains.
     """
 
     src: str
@@ -134,7 +134,8 @@ _MARKDOWN = re.compile(r"\*\*[^*\s][^*]*\*\*|!?\[[^\]]+\]\([^)\s]+\)|^\s{0,3}#{1
 class _Reader:
     def __init__(self, doc: Document) -> None:
         self.doc, self.html, self.slugs = doc, _Html(self), github.Slugs()
-        self.bold = self.code = self.link = self.swallowed = 0
+        self.bold = self.code = self.swallowed = 0
+        self.nameless: list[Image] | None = None  # decoration in a link that has no words yet
         self.heading: tuple[int, int, list[str]] | None = None
         self.table: Table | None = None
         self.picture: list[tuple[str, int, str]] | None = None
@@ -206,7 +207,7 @@ class _Reader:
         elif re.fullmatch(r"h[1-6]", tag):
             self.heading = (int(tag[1]), line, [])
         elif tag == "a" and "href" in attrs:
-            self.link = 1
+            self.nameless = [] if not attrs.get("aria-label") else None
             doc.links.append(Link(attrs["href"], line))
         elif tag == "picture":
             self.picture = []
@@ -216,8 +217,13 @@ class _Reader:
                     self.picture.append((address.split()[0], line, attrs.get("type", "")))
         elif tag == "img":
             alt = attrs.get("alt", "").strip()
-            silent = not alt and ("alt" not in attrs or not html or bool(self.link))
-            doc.images.append(Image(attrs.get("src", ""), line, alt, silent, attrs.get("width"), self.picture or []))
+            silent = not alt and ("alt" not in attrs or not html)
+            image = Image(attrs.get("src", ""), line, alt, silent, attrs.get("width"), self.picture or [])
+            doc.images.append(image)
+            if alt:
+                self.nameless = None
+            elif self.nameless is not None:
+                self.nameless.append(image)
         elif tag == "table":
             self.table = Table(line)
             doc.tables.append(self.table)
@@ -240,7 +246,9 @@ class _Reader:
             self.doc.headings.append(Heading(level, text, self.slugs.add(text), line))
             self.heading = None
         elif tag == "a":
-            self.link = 0
+            for image in self.nameless or []:
+                image.silent = True
+            self.nameless = None
         elif tag == "table":
             self.table = None
         elif tag == "picture":
@@ -251,6 +259,8 @@ class _Reader:
             return
         if html and self.in_block and not self.code and _MARKDOWN.search(text):
             self.doc.html_markdown.append((line, self.block))
+        if text.strip():
+            self.nameless = None
         if self.heading:
             self.heading[2].append(text)
         if self.table and self.table.rows and self.table.rows[-1]:

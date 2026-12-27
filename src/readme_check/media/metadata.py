@@ -12,7 +12,7 @@ from .containers import boxes
 from .size import BROKEN
 
 FILM = frozenset({".mp4", ".mov", ".m4v", ".webm", ".mkv"})
-_NOBODY = "runner|user|username|you|me|name|ubuntu|pi|node|git|app|docker|vscode|jovyan|Public|Shared"
+_NOBODY = "runner|user|username|you|me|name|tmp|ubuntu|pi|node|git|app|docker|vscode|jovyan|Public|Shared"
 HOME = re.compile(rf"(?:(?<![\w.])/(?:Users|home)/|\b[A-Za-z]:\\+Users\\+)(?!(?:{_NOBODY})\b)[\w.-]*\w")
 _ISO6709 = re.compile(rb"[+-]\d{2,}\.\d{2,}[+-]\d{2,}\.\d{2,}")
 _PEOPLE = {0x013B: "Artist", 0x9C9D: "Author", 0xA430: "CameraOwnerName", 0xA431: "BodySerialNumber"}

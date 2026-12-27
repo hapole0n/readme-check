@@ -336,7 +336,8 @@ def test_language_with_a_heading_less(make):
 def test_decoration_needs_no_description(make):
     text = (
         '<img src="a.png" alt=""> Tea\n\n<a href="#tea"><img src="a.png" alt=""></a>\n\n<a href="#tea">b</a>\n'
-        '<img src="a.png" alt="">\n\n![](a.png)\n\n# Tea'
+        '<img src="a.png" alt="">\n\n![](a.png)\n\n# Tea\n\n<a href="#tea"><img src="a.png" alt=""> Tea</a>\n'
+        '<a href="#tea" aria-label="Tea"><img src="a.png" alt=""></a>'
     )
     assert [line for _, _, line, _ in found(make({"README.md": text, "a.png": picture()}), "no-alt")] == [3, 8]
 
