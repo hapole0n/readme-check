@@ -49,10 +49,11 @@ def problem(repo: Repo, doc: Document, address: str) -> str | None:
 
 
 def _near(path: str, files: list[str]) -> str | None:
-    """The file that was probably meant: the same name in another folder, or a similar one."""
-    name, stems = posixpath.basename(path), {posixpath.splitext(f)[0]: f for f in files}
+    """The file that was probably meant: the same name in another folder, or a similar one in the same folder."""
+    folder, name = posixpath.split(path)
     moved = next((f for f in files if posixpath.basename(f) == name), None)
-    similar = get_close_matches(posixpath.splitext(path)[0], stems, n=1, cutoff=0.75)
+    stems = {posixpath.splitext(posixpath.basename(f))[0]: f for f in files if posixpath.dirname(f) == folder}
+    similar = get_close_matches(posixpath.splitext(name)[0], stems, n=1, cutoff=0.7)
     return moved or (stems[similar[0]] if similar else None)
 
 

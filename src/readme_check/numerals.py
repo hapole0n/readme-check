@@ -10,7 +10,7 @@ from .document import Document
 
 _SPACES = "\u00a0\u202f\u2009"
 _GROUPED = rf"(?<![\w.,:/#-])\d{{1,3}}(?:[ {_SPACES},.]\d{{3}})+(?:[.,]\d+)?(?!\w|[.,]\d)"
-_PLAIN = r"(?<![\w.,:/#])\d+(?:[.,]\d+)?(?!\w|[.,:]\d)"
+_PLAIN = r"(?<![\w.,:/#])(?<![^\W\d]-)\d+(?:[.,]\d+)?(?!\w|[.,:]\d)"  # not the 128 of AES-128
 _NUMBER = re.compile(f"{_GROUPED}|{_PLAIN}")
 _DATE = re.compile(r"\b\d{1,2}[./]\d{1,2}[./]\d{4}\b|\b\d{4}-\d{2}-\d{2}\b")
 

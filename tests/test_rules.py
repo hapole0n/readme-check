@@ -356,3 +356,20 @@ def test_placeholder_that_disappears(make):
     assert found(make({"README.md": "Write <name> or `<name>`"})) == [
         ("dropped-html", "README.md", 1, "GitHub removes <name>")
     ]
+
+
+def test_what_was_meant(make):
+    files = ("docs/setup.md", "docs/banner.webp", "old/notes.md")
+    text = "[a](docs/setpu.md) [b](docs/filter.webp) [c](docs/notes.md)"
+    assert [m for _, _, _, m in found(make({"README.md": text, **dict.fromkeys(files, "x")}))] == [
+        "docs/setpu.md does not exist, did you mean docs/setup.md?",
+        "docs/filter.webp does not exist",
+        "docs/notes.md does not exist, did you mean old/notes.md?",
+    ]
+
+
+def test_numbers_that_are_names(make):
+    text = "**AES-128**, **SO-101**, **v2.17**, **1.2.3**, **3D**, from **40-50** cups"
+    assert [m for _, _, _, m in found(make({"README.md": text, "results.json": '{"cups": 40}'}))] == [
+        "50 is not in results.json"
+    ]
