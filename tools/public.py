@@ -1,7 +1,10 @@
 """Runs readme-check on public repositories of other people and keeps all findings, to be read one by one.
 
 python -I tools/public.py LIST.txt OUT.json [FOLDER_FOR_CLONES]
-Every repository is cloned without its history, checked and deleted again. Nothing of it is started.
+Every repository is cloned without its history, checked and deleted again. Nothing of it is started. The two lists come
+from `packages.txt`, the repositories behind these packages in this order: the first, fourth, seventh and so on are in
+`repositories_first.txt`, with them the rules were corrected. The second, fifth, eighth and so on are in
+`repositories.txt`, they were read once, after the last change of a rule.
 """
 
 from __future__ import annotations
@@ -28,10 +31,10 @@ with tempfile.TemporaryDirectory(dir=sys.argv[3] if len(sys.argv) > 3 else None)
         root = Path(folder) / name.replace("/", "__")
         get = ["git", "clone", "-q", "--depth", "1", "--single-branch", f"https://github.com/{name}", str(root)]
         try:
-            subprocess.run(get, check=True, timeout=90, capture_output=True)
+            subprocess.run(get, check=True, timeout=40, capture_output=True)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             done[name] = {"skipped": True}
-            print(f"{name}: not cloned in 90 s", flush=True)
+            print(f"{name}: not cloned in 40 s", flush=True)
             shutil.rmtree(root, ignore_errors=True)
             continue
         commit = subprocess.run(

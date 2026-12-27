@@ -279,16 +279,13 @@ def phones() -> None:
             f.foto(box, im.crop((0, y, 2 * box.w, y + 2 * box.h)))
         return f.gotowa()
 
-    steps = 44
-    frames, times = [frame(0)], [1600]
+    steps = 32
+    frames, times = [frame(0)], [1800]
     for k in range(1, steps + 1):
         frames.append(frame(ease(k / steps)))
-        times.append(110)
-    times[-1] = 1800
-    for k in range(steps - 4, 0, -4):
-        frames.append(frame(ease(k / steps)))
-        times.append(60)
-    save(frames, times, "phones.webp", 74)
+        times.append(130)
+    times[-1] = 2400
+    save(frames, times, "phones.webp", 66)
 
 
 # still pictures -----------------------------------------------------------------------------------------------------
