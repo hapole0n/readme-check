@@ -39,7 +39,6 @@ Leaflet/Leaflet
 trentm/node-bunyan
 mde/ejs
 koajs/koa
-DefinitelyTyped/DefinitelyTyped
 expressjs/multer
 expressjs/compression
 sindresorhus/execa
