@@ -59,17 +59,23 @@ class Page:
     def __init__(self, name: str) -> None:
         self.big = Image.open(SHOTS / f"{name}-390-light.png").convert("RGB")
         self.height = self.big.height // 3
-        self.half = self.big.resize((780, self.height * 2), Image.Resampling.LANCZOS)
         data = facts()
         self.found = data[name]
-        self.places = {int(n): (x, y, w, h) for n, x, y, w, h in data[f"{name}-390-light"]["places"]}
+        self.places = {p["n"]: tuple(p["frame"]) for p in data[f"{name}-390-light"]["places"]}
+        self.spots = {p["n"]: tuple(p["spot"]) for p in data[f"{name}-390-light"]["places"]}
+        for n, f in enumerate(self.found):  # the photograph was taken later: here is the first frame of the animation
+            if f["rule"] == "empty-start":
+                x, y, w, h = (round(3 * v) for v in self.places[n])
+                with Image.open(HERE.parent / "examples" / name / "docs" / "counting.webp") as film:
+                    self.big.paste(film.convert("RGB").resize((w, h)), (x, y))
+        self.half = self.big.resize((780, self.height * 2), Image.Resampling.LANCZOS)
 
     def view(self, top: float, w: int, h: int, marks: list[tuple[tuple, str]]) -> Image.Image:
         """What the window shows, 2 pixels for a unit, with frames around the places that were found."""
         y, x = round(2 * top), 390 - w
         im = self.half.crop((x, y, x + 2 * w, y + 2 * h))
         d = ImageDraw.Draw(im)
-        for (px, py, pw, ph), level in marks:
+        for (px, py, pw, ph), level in sorted(marks, key=lambda m: list(COLOURS).index(m[1]), reverse=True):
             a = (2 * px - x - 5, 2 * py - y - 5, 2 * (px + pw) - x + 5, 2 * (py + ph) - y + 5)
             d.rectangle(a, outline=COLOURS[level], width=5)
         return im
@@ -126,7 +132,7 @@ def banner() -> None:
         c = s.window(8, 116, 230, 276, "Findings", "warning", status=status)
         s.sunken(Box(c.x, c.y, c.w, c.h))
         for i, (_, f) in enumerate(order[:count]):
-            y = c.y + 4 + i * 22
+            y = c.y + 3 + i * 20
             s.icon(ICONS[f["level"]], c.x + 5, y + 2, 16)
             s.text(c.x + 26, y + 3, f["rule"], "uib")
             s.text(c.r - 6, y + 3, f"line {f['line']}", "ui", (96, 96, 96), anchor="ra")
@@ -144,8 +150,8 @@ def banner() -> None:
     visible, lowest = area.h, broken.height - area.h
 
     def spot(n: int) -> tuple[float, float]:
-        x, y, pw, ph = broken.places[n]
-        return min(x + pw * 0.5, 300), y + min(ph * 0.5, 90)
+        (x, y), (_, top, _, high) = broken.spots[n], broken.places[n]
+        return min(x, 300.0), min(y, top + 90) if high > 180 else y
 
     def frame(count: int, top: float, at: tuple[float, float] | None, tip: dict | None) -> np.ndarray:
         s, a = screen(count)
