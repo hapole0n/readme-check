@@ -17,9 +17,9 @@ Read how to [set it up](docs/setpu.md) or go to the [results](#result).
 
 ## Results
 
-| Setting | On the table | Found | Command |
+| Beans | On the table | Found | Setting |
 |---|---|---|---|
-| normal | 90 | 84 | `bean-counter --smallest=120` |
-| small beans | 90 | 93 | `bean-counter --smallest=80` |
+| normal | 90 | 84 | `SMALLEST_BEAN_IN_PIXELS=120` |
+| small | 90 | 93 | `SMALLEST_BEAN_IN_PIXELS=80` |
 
 ![Beans found, for eight sizes of the smallest bean](docs/chart.png)

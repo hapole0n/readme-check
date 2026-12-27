@@ -17,7 +17,8 @@ ALLOWED = frozenset(
 # These disappear together with everything between the tags.
 SWALLOWED = frozenset({"script", "style", "iframe", "title", "textarea", "xmp", "noembed", "noframes", "plaintext"})
 DROPPED_ATTRIBUTES = frozenset({"style", "class"})
-VOID = frozenset({"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"})
+# Raw HTML that can carry a mark in the preview.
+PLACES = frozenset({"a", "img", "table", "p", "div", "td", "li", "summary", "h1", "h2", "h3", "h4", "h5", "h6"})
 
 _WORD = frozenset("Lu Ll Lt Lm Lo Mn Mc Me Nd Nl Pc".split())
 
@@ -73,7 +74,7 @@ def clean(html: str, line: int | None = None) -> str:
             for m2 in _ATTRIBUTE.finditer(m[3])
             if m2[1].lower() not in DROPPED_ATTRIBUTES and not m2[1].lower().startswith("on")
         ]
-        if line is not None and name in {"a", "img", "table", "h1", "h2", "h3", "h4", "h5", "h6"}:
+        if line is not None and name in PLACES:
             kept.append(f' data-line="{line + html.count(chr(10), 0, m.start())}"')
         return f"<{name}{''.join(kept)}>"
 

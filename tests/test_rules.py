@@ -116,8 +116,8 @@ SAMPLES = {
         {"README.md": 'a\n\n<p align="center">b</p>'},
     ),
     "markdown-in-html": (
-        {"README.md": '<div align="center">\n**Tea** is ready\n</div>'},
-        "README.md", 2, "put an empty line",
+        {"README.md": '<p align="center">\n**Tea** is ready\n</p>'},
+        "README.md", 2, "put an empty line after the tag, and take <div>",
         {"README.md": '<div align="center">\n\n**Tea** is ready\n</div>'},
     ),
     "languages-structure": (

@@ -7,11 +7,11 @@ Zobacz, jak go [zainstalować](docs/setup.md), albo przejdź do [wyników](#wyni
 
 ## Jak to działa
 
-<p align="center">
+<div align="center">
 
 **Każde ziarno dostaje numer.**
 
-</p>
+</div>
 
 ![84 ziarna w zielonych kółkach z numerami, 6 ziaren, które dotykają innych, nie ma kółek](docs/found.jpg)
 
@@ -19,9 +19,9 @@ Zobacz, jak go [zainstalować](docs/setup.md), albo przejdź do [wyników](#wyni
 
 ## Wyniki
 
-| `--smallest` | Na stole | Znalezione |
+| Najmniejsze ziarno | Na stole | Znalezione |
 |---|---|---|
-| 120 | 90 | 84 |
-| 80 | 90 | 93 |
+| 120 pikseli | 90 | 84 |
+| 80 pikseli | 90 | 93 |
 
 ![Znalezione ziarna dla ośmiu wielkości najmniejszego ziarna](docs/chart.png)

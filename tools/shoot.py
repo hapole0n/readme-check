@@ -48,9 +48,9 @@ def main() -> None:
             if name == "broken":
                 file = root / "report.html"
                 file.write_text(report.as_html(repo, found, file), encoding="utf-8")
-                tab = browser.new_page(viewport={"width": 1240, "height": 820}, device_scale_factor=2)
+                tab = browser.new_page(viewport={"width": 820, "height": 560}, device_scale_factor=2)
                 tab.goto(file.as_uri())
-                tab.click("nav button:nth-of-type(3)")
+                tab.click("nav button:nth-of-type(4)")
                 tab.wait_for_timeout(900)
                 tab.screenshot(path=OUT / "report.png")
                 tab.close()

@@ -88,7 +88,7 @@ class Document:
         self.tables: list[Table] = []
         self.texts: list[Text] = []
         self.dropped: list[Dropped] = []
-        self.html_markdown: list[int] = []
+        self.html_markdown: list[tuple[int, str]] = []  # line, the block of HTML around it
         self.anchors: set[str] = set()
         self.code_blocks: list[tuple[int, str]] = []
         self.tokens = github.parser().parse(source)
@@ -137,7 +137,7 @@ class _Reader:
         self.heading: tuple[int, int, list[str]] | None = None
         self.table: Table | None = None
         self.picture: list[tuple[str, int, str]] | None = None
-        self.in_block = False
+        self.in_block, self.block = False, ""
 
     # Markdown -------------------------------------------------------------------------------------------------------
     def read(self, tokens: list[Token]) -> None:
@@ -192,6 +192,8 @@ class _Reader:
                 return
             doc.dropped += [Dropped(f"{a}= in <{tag}>", line) for a in attrs if a in github.DROPPED_ATTRIBUTES]
             doc.anchors |= {attrs[a] for a in ("id", "name") if attrs.get(a)}
+            if tag in {"p", "div", "td", "th", "li", "details", "summary", "blockquote"}:
+                self.block = tag
         if tag in {"b", "strong"}:
             self.bold += 1
         elif tag in {"code", "pre", "kbd", "samp", "tt"}:
@@ -242,7 +244,7 @@ class _Reader:
         if self.swallowed or not text:
             return
         if html and self.in_block and not self.code and _MARKDOWN.search(text):
-            self.doc.html_markdown.append(line)
+            self.doc.html_markdown.append((line, self.block))
         if self.heading:
             self.heading[2].append(text)
         if self.table and self.table.rows and self.table.rows[-1]:

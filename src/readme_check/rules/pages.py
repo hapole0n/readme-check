@@ -91,5 +91,6 @@ def dropped_html(repo: Repo) -> Found:
 @rule("markdown-in-html", "warning", "Markdown inside an HTML block without an empty line before it")
 def markdown_in_html(repo: Repo) -> Found:
     for doc in repo.documents:
-        for line in doc.html_markdown:
-            yield doc.name, line, "Markdown is not read here, put an empty line between the HTML tag and the text"
+        for line, block in doc.html_markdown:
+            div = ", and take <div>, a <p> ends there" if block == "p" else ""
+            yield doc.name, line, f"Markdown is not read inside HTML: put an empty line after the tag{div}"

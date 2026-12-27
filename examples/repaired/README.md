@@ -7,11 +7,11 @@ Read how to [set it up](docs/setup.md) or go to the [results](#results).
 
 ## How it works
 
-<p align="center">
+<div align="center">
 
 **Every bean gets a number.**
 
-</p>
+</div>
 
 ![84 beans in green circles with numbers, 6 beans that touch another one have none](docs/found.jpg)
 
@@ -19,9 +19,9 @@ Read how to [set it up](docs/setup.md) or go to the [results](#results).
 
 ## Results
 
-| `--smallest` | On the table | Found |
+| Smallest bean | On the table | Found |
 |---|---|---|
-| 120 | 90 | 84 |
-| 80 | 90 | 93 |
+| 120 pixels | 90 | 84 |
+| 80 pixels | 90 | 93 |
 
 ![Beans found, for eight sizes of the smallest bean](docs/chart.png)

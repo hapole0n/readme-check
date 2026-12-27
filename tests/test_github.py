@@ -46,7 +46,7 @@ def test_html_that_disappears():
 
 
 def test_pictures_and_links_get_their_line():
-    assert github.clean('<p>\n<img src="a.png">\n</p>', 10) == '<p>\n<img src="a.png" data-line="11">\n</p>'
+    assert github.clean('<b>\n<img src="a.png">\n</b>', 10) == '<b>\n<img src="a.png" data-line="11">\n</b>'
 
 
 def test_comments_leave_their_lines():

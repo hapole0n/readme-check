@@ -73,16 +73,16 @@ def job_summary(repo: Repo, found: list[Finding]) -> str:
 
 
 _LOOK = """
-body { display: grid; grid-template-columns: 380px 1fr; font: 14px/1.45 system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
+body { display: grid; grid-template-columns: 350px 1fr; font: 15px/1.4 system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
 nav { position: sticky; top: 0; height: 100vh; overflow: auto; box-sizing: border-box; padding: 20px 16px; background: #fff; border-right: 1px solid #d1d9e0; }
-nav h1 { font-size: 18px; margin: 0 0 4px; } nav h2 { font-size: 14px; margin: 18px 0 6px; }
+nav h1 { font-size: 19px; margin: 0 0 4px; } nav h2 { font-size: 16px; margin: 18px 0 6px; }
 nav button { display: block; width: 100%; text-align: left; font: inherit; background: none; border: 0; border-left: 4px solid; padding: 6px 10px; margin: 4px 0; cursor: pointer; }
-nav button:hover, nav button:focus { background: #f0f3f6; } nav small { color: #59636e; }
+nav button:hover, nav button:focus { background: #f0f3f6; } nav small { color: #59636e; font-size: inherit; }
 nav .error { border-color: #cf222e; } nav .warning { border-color: #bf8700; } nav .hint { border-color: #0969da; }
 main { padding: 24px; min-width: 0; } main section { background: #fff; border: 1px solid #d1d9e0; border-radius: 6px; margin: 0 auto 24px; padding: 32px; max-width: 838px; }
 [data-level] { outline: 3px solid #cf222e; outline-offset: 3px; } [data-level=warning] { outline-color: #bf8700; }
 [data-level=hint] { outline: 2px dashed #0969da; } .rc-here { box-shadow: 0 0 0 9px #ffd33d; }
-@media (max-width: 800px) { body { display: block; } nav { position: static; height: auto; } }
+@media (max-width: 780px) { body { display: block; } nav { position: static; height: auto; } }
 """  # noqa: E501
 _SCRIPT = """
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
