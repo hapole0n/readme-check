@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from functools import cache
 from pathlib import Path
 
 from .. import media
@@ -12,7 +11,6 @@ from ..findings import Repo, rule
 from .links import outside, problem, target
 
 Found = Iterator[tuple[str, int, str]]
-X_HEIGHT = 0.52  # small letters of common fonts are about half as high as the size of the font
 
 
 def local(repo: Repo) -> Iterator[tuple[Document, Image, str, Path, int]]:
@@ -35,7 +33,7 @@ def once(repo: Repo) -> Iterator[tuple[Document, Image, str, Path, int]]:
             yield row
 
 
-def shown(repo: Repo, image: Image, width: float, column: int) -> float:
+def shown(image: Image, width: float, column: int) -> float:
     """Width on the page in pixels: the `width` attribute or the own width, at most the column."""
     wish = (image.width or "").strip().removesuffix("px")
     if wish.endswith("%") and wish[:-1].isdigit():
@@ -86,7 +84,7 @@ def wide_picture(repo: Repo) -> Found:
         info = repo.picture(path)
         if info is None or path.suffix.lower() == ".svg":
             continue
-        width = shown(repo, image, info.width, repo.config.column)
+        width = shown(image, info.width, repo.config.column)
         if width and info.width > 2.5 * width:
             size = path.stat().st_size / 1000
             text = f"{address} is {info.width:.0f} px wide and shown at {width:.0f}, {2 * width:.0f} are enough"
@@ -98,26 +96,13 @@ def small_letters(repo: Repo) -> Found:
     limit = repo.config.smallest_letters
     for doc, image, address, path, line in once(repo):
         info = repo.picture(path)
-        if info is None or not info.width or address != image.src:  # <source> shows the same in another format
+        if info is None or not info.width or address != image.src:  # <source> has the same in another format
             continue
-        on_phone = shown(repo, image, info.width, repo.config.phone)
-        if path.suffix.lower() == ".svg":
-            sizes = [s * on_phone / info.width for s in media.svg_letters(path)]
-        else:
-            heights, width = _letters(path)
-            sizes = [h * on_phone / width / X_HEIGHT for h in heights]
-        small = sorted(s for s in sizes if s < limit)
-        if len(small) >= 3 and len(small) >= 0.5 * len(sizes):
-            middle = small[len(small) // 2]
-            yield doc.name, line, f"letters in {address} are about {middle:.1f} px on a phone, less than {limit:g}"
-
-
-@cache
-def _letters(path: Path) -> tuple[list[float], int]:
-    try:
-        return media.letters(path)
-    except (OSError, ValueError, EOFError):
-        return [], 1
+        sizes = sorted(media.font_sizes(path, shown(image, info.width, repo.config.phone)))
+        small = [s for s in sizes if s < limit]
+        if len(small) >= 3 and len(small) >= len(sizes) / 2:
+            text = f"text in {address} is about {small[len(small) // 2]:.1f} px high on a phone"
+            yield doc.name, line, f"{text}, the limit is {limit:g}"
 
 
 @rule("empty-start", "warning", "an animation whose first frame is empty: this is the preview")
@@ -132,11 +117,11 @@ def empty_start(repo: Repo) -> Found:
 def short_animation(repo: Repo) -> Found:
     for doc, _, address, path, line in once(repo):
         info = repo.picture(path)
-        if info is None or info.frames < 2:
+        if info is None or info.clock is None:
             continue
-        if info.seconds < repo.config.shortest_animation:
-            yield doc.name, line, f"{address} lasts {info.seconds:.1f} s"
-        elif not info.loops:
+        if info.clock.seconds < repo.config.shortest_animation:
+            yield doc.name, line, f"{address} lasts {info.clock.seconds:.1f} s"
+        elif not info.clock.loops:
             yield doc.name, line, f"{address} plays only once, a reader who scrolls down later sees the last frame"
 
 

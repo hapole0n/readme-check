@@ -59,8 +59,8 @@ class Repo:
     def __init__(self, root: Path, config: Config, files: list[Path] | None = None) -> None:
         self.root, self.config = root.resolve(), config
         if files is None:
-            files = sorted({p for pattern in config.files for p in self.root.glob(pattern) if p.is_file()})
-        self.documents = [Document.open(p.resolve(), self.root) for p in files]
+            files = [p for pattern in config.files for p in self.root.glob(pattern) if p.is_file()]
+        self.documents = [Document.open(p, self.root) for p in sorted({p.resolve() for p in files})]
         self.documents.sort(key=lambda d: (len(d.name), d.name))
         self._pictures: dict[Path, media.Picture | None] = {}
         self._others: dict[Path, Document] = {}
@@ -84,9 +84,15 @@ class Repo:
         return sorted(p.as_posix() for p in every if not skip & set(p.parts))
 
     @cached_property
+    def names(self) -> frozenset[str]:
+        """The same as a set."""
+        return frozenset(self.files)
+
+    @cached_property
     def folders(self) -> frozenset[str]:
-        """All folders that contain a published file."""
-        return frozenset(q.as_posix() for f in self.files for q in Path(f).parents)
+        """All folders that contain a published file, submodules too."""
+        modules = {f for f in self.tracked or () if (self.root / f).is_dir()}
+        return frozenset(q.as_posix() for f in self.files for q in Path(f).parents) | modules
 
     def picture(self, path: Path) -> media.Picture | None:
         """Size of a picture, remembered."""

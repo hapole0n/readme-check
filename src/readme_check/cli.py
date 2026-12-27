@@ -49,12 +49,13 @@ def _run(a: argparse.Namespace) -> int:
     path = a.path.resolve()
     if not path.exists():
         raise ConfigError(f"{a.path} does not exist")
-    root = path if path.is_dir() else _root(path)
+    root = _root(path)
     config = Config.load(root)
     config.ignore += a.ignore
     if a.words:
         config.words = str(Path(a.words).resolve())
-    repo = Repo(root, config, None if path.is_dir() else [path])
+    files = [p for x in config.files for p in path.glob(x) if p.is_file()] if path.is_dir() else [path]
+    repo = Repo(root, config, files)
     if not repo.documents:
         raise ConfigError(f"no {' or '.join(config.files)} in {a.path}")
     found = check(repo)
@@ -77,6 +78,8 @@ def _run(a: argparse.Namespace) -> int:
     return int(any(f.level in bad for f in found))
 
 
-def _root(file: Path) -> Path:
-    """Folder of the repository that contains a file."""
-    return next((p for p in file.parents if (p / ".git").exists()), file.parent)
+def _root(path: Path) -> Path:
+    """Folder of the repository: the nearest one above with `.git` or with own settings."""
+    here = path if path.is_dir() else path.parent
+    marks = (".git", ".readme-check.toml")
+    return next((p for p in (here, *here.parents) if any((p / m).exists() for m in marks)), here)

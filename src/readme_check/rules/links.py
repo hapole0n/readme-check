@@ -12,11 +12,12 @@ from ..document import Document
 from ..findings import Repo, rule
 
 Found = Iterator[tuple[str, int, str]]
-# Pages of GitHub next to the files: from README.md, ../../releases is https://github.com/OWNER/NAME/releases.
+# Pages of GitHub next to the files: ../../releases in README.md is https://github.com/OWNER/NAME/releases.
 _SITE = re.compile(
     r"^\.\./\.\./(actions|commits?|compare|contributors|deployments|discussions|forks|graphs|issues|labels|milestones?"
     r"|network|packages|projects|pulls?|releases|security|stargazers|tags|tree|blob|raw|watchers|wiki)\b"
 )
+_OWN = re.compile(r"top|readme|L\d+(C\d+)?(-L\d+(C\d+)?)?|fn(ref)?-[\w-]+")  # anchors that GitHub makes itself
 
 
 def outside(address: str) -> bool:
@@ -33,13 +34,11 @@ def target(doc: Document, address: str) -> str:
 
 def problem(repo: Repo, doc: Document, address: str) -> str | None:
     """Say why a relative address does not work on GitHub, None when it does."""
-    if _SITE.match(address):
-        return None
     path = target(doc, address)
+    if path == "." or path in repo.folders or path in repo.names or _SITE.match(path):
+        return None
     if path.startswith(".."):
         return f"{address} leaves the repository"
-    if path == "." or path in repo.folders or path in repo.files:
-        return None
     same = next((f for f in [*repo.files, *repo.folders] if f.lower() == path.lower()), None)
     if same:
         return f"{address} differs from {same} in upper and lower case, GitHub makes a difference"
@@ -65,15 +64,15 @@ def dead_link(repo: Repo) -> Found:
 def dead_anchor(repo: Repo) -> Found:
     for doc in repo.documents:
         for link in doc.links:
-            if outside(link.href) or "#" not in link.href or _SITE.match(link.href):
+            if "#" not in link.href or outside(link.href):
                 continue
-            name, path = unquote(urlsplit(link.href).fragment), target(doc, link.href)
-            if not name or not path.endswith(".md") or (path not in repo.files and path != doc.name):
+            name, path = unquote(urlsplit(link.href).fragment).removeprefix("user-content-"), target(doc, link.href)
+            if not name or not path.endswith(".md") or path not in repo.names | {doc.name}:
                 continue
             there = doc if path == doc.name else repo.other(repo.root / path)
             names = {h.slug for h in there.headings} | there.anchors
-            if name in names or re.fullmatch(r"L\d+(-L\d+)?|top|readme|fn-?ref.*|fn.*", name):
+            if name in names or _OWN.fullmatch(name):
                 continue
-            near = get_close_matches(name.lower(), sorted(names), n=1, cutoff=0.6)
             place = "" if there is doc else f" in {path}"
+            near = get_close_matches(name.lower(), sorted(names), n=1, cutoff=0.6)
             yield doc.name, link.line, f"no heading #{name}{place}" + (f", did you mean #{near[0]}?" if near else "")

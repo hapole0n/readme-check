@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from markdown_it import MarkdownIt
 from mdit_py_plugins.gfm import gfm_plugin
@@ -18,6 +19,8 @@ SWALLOWED = frozenset({"script", "style", "iframe", "title", "textarea", "xmp", 
 DROPPED_ATTRIBUTES = frozenset({"style", "class"})
 VOID = frozenset({"area", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"})
 
+_WORD = frozenset("Lu Ll Lt Lm Lo Mn Mc Me Nd Nl Pc".split())
+
 _TAG = re.compile(r"<(/?)([a-zA-Z][\w:-]*)((?:\s+[^<>]*)?)(/?)>", re.S)
 _ATTRIBUTE = re.compile(r"\s+([a-zA-Z_:][\w:.-]*)(?:\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?", re.S)
 
@@ -28,8 +31,13 @@ def parser() -> MarkdownIt:
 
 
 def slug(text: str) -> str:
-    """Name of the anchor that GitHub gives a heading: `Set-up & run` becomes `set-up--run`."""
-    return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+    """Name of the anchor that GitHub gives a heading: `Set-up & run` becomes `set-up--run`.
+
+    Letters, their accents, digits, `_` and `-` stay. That leaves out the 2 of `m²`, which `\\w` of Python would keep,
+    and keeps the invisible sign U+FE0F of an emoji, which `\\w` would drop.
+    """
+    kept = (c for c in text.strip().lower() if c in "- " or unicodedata.category(c) in _WORD)
+    return "".join(kept).replace(" ", "-")
 
 
 class Slugs:
