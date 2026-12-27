@@ -369,7 +369,7 @@ def test_what_was_meant(make):
 
 
 def test_numbers_that_are_names(make):
-    text = "**AES-128**, **SO-101**, **v2.17**, **1.2.3**, **3D**, from **40-50** cups"
+    text = "**AES-128**, **a 128-bit key**, **SO-101**, **v2.17**, **1.2.3**, **3D**,\nfrom **40-50** cups"
     assert [m for _, _, _, m in found(make({"README.md": text, "results.json": '{"cups": 40}'}))] == [
         "50 is not in results.json"
     ]

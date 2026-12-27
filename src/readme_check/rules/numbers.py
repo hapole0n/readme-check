@@ -83,7 +83,8 @@ def bold_number(repo: Repo) -> Found:
         for _, n in numbers(doc):
             if not n.bold or n.is_small(repo.config.small_numbers):
                 continue
-            if any(p.search(doc.lines[n.line - 1]) for p in claims):  # said once is enough
-                continue
+            row = doc.lines[n.line - 1]
+            if any(p.search(row) for p in claims) or re.search(rf"{re.escape(n.text)}-[^\W\d]", row):
+                continue  # said once is enough, and the 128 of "128-bit key" is not a result
             if not any(agrees(n, v, (1.0, 100.0, 1e-3, 1e-6)) for v in values.values()):
                 yield doc.name, n.line, f"{n.text} is not in {repo.config.results}"
