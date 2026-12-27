@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -82,6 +83,9 @@ def _run(a: argparse.Namespace) -> int:
         print(report.text(repo, found, len(found) if a.all else 5))
     else:
         print({"json": report.as_json, "github": report.annotations}[a.format](repo, found))
+    if a.format == "github" and (page := os.environ.get("GITHUB_STEP_SUMMARY")):
+        with open(page, "a", encoding="utf-8") as f:
+            f.write(report.job_summary(repo, found))
     bad = {"error", "warning"} if a.strict else {"error"}
     return int(any(f.level in bad for f in found))
 

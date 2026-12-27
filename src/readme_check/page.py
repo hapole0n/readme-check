@@ -7,7 +7,7 @@ import re
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from markdown_it.renderer import RendererHTML
 
@@ -96,7 +96,7 @@ def mark(page: str, found: list[Finding]) -> str:
         kind = {"a"} if f.rule in _LINKS else {"img"} if f.rule in PICTURE_RULES | {"broken-picture"} else set()
         same = [m for m in elements if int(m[2]) == f.line and m[1] in kind]
         names = [w.rsplit("/", 1)[-1].strip(",:?") + '"' for w in f.message.split()]  # the message contains the address
-        best = next((m for name in names for m in same if name in m[0]), same[0] if same else None)
+        best = next((m for name in names for m in same if name in unquote(m[0])), same[0] if same else None)
         if best is None:
             before = [m for m in elements if int(m[2]) <= f.line and m[1] not in {"a", "img"}]
             best = max(before, key=lambda m: (int(m[2]), m.start()), default=None)

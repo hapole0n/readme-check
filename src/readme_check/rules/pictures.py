@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from urllib.parse import unquote
 
 from .. import media
 from ..document import Document, Image
@@ -21,7 +22,7 @@ def local(repo: Repo) -> Iterator[tuple[Document, Image, str, Path, int]]:
                 if address and not outside(address):
                     path = repo.root / target(doc, address)
                     if path.is_file():
-                        yield doc, image, address, path, line
+                        yield doc, image, unquote(address), path, line
 
 
 def once(repo: Repo) -> Iterator[tuple[Document, Image, str, Path, int]]:
@@ -95,8 +96,8 @@ def small_letters(repo: Repo) -> Found:
     limit = repo.config.smallest_letters
     for doc, image, address, path, line in once(repo):
         info = repo.picture(path)
-        if info is None or not info.width or address != image.src:  # <source> has the same in another format
-            continue
+        if info is None or not info.width or path != repo.root / target(doc, image.src):
+            continue  # <source> shows the same in another format
         sizes = sorted(media.font_sizes(path, shown(image, info.width, repo.config.phone)))
         small = [s for s in sizes if s < limit]
         if len(small) >= media.ENOUGH and len(small) >= len(sizes) / 2:

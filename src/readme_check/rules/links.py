@@ -34,7 +34,7 @@ def target(doc: Document, address: str) -> str:
 
 def problem(repo: Repo, doc: Document, address: str) -> str | None:
     """Say why a relative address does not work on GitHub, None when it does."""
-    path = target(doc, address)
+    path, address = target(doc, address), unquote(address)
     if path == "." or path in repo.folders or path in repo.names or _SITE.match(path):
         return None
     if path.startswith(".."):

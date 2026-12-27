@@ -61,6 +61,17 @@ def annotations(repo: Repo, found: list[Finding]) -> str:
     return "\n".join([*rows, summary(found)])
 
 
+def job_summary(repo: Repo, found: list[Finding]) -> str:
+    """Markdown for the page of a run in GitHub Actions, which shows only a few annotations of every step."""
+    rows = [f"### README check: {summary(found)}", ""]
+    if found:
+        rows += ["| Place | Finding |", "|---|---|"]
+    for f in found:
+        message = h.escape(f.message, quote=False).replace("|", "\\|")
+        rows.append(f"| {f.file}:{f.line} | **{f.level}** {f.rule}: {message} |")
+    return "\n".join(rows) + "\n"
+
+
 _LOOK = """
 body { display: grid; grid-template-columns: 380px 1fr; font: 14px/1.45 system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
 nav { position: sticky; top: 0; height: 100vh; overflow: auto; box-sizing: border-box; padding: 20px 16px; background: #fff; border-right: 1px solid #d1d9e0; }
