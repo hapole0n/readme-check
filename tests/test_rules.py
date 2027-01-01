@@ -6,7 +6,7 @@ from io import BytesIO
 
 import pytest
 from conftest import film, found, page_of_text, picture
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from readme_check.findings import RULES
 from readme_check.rules.languages import pairs
@@ -406,3 +406,13 @@ def test_numbers_that_are_names(make):
     assert [m for _, _, _, m in found(make({"README.md": text, "results.json": '{"cups": 40}'}))] == [
         "50 is not in results.json"
     ]
+
+
+def test_a_small_line_below_large_ones_is_fine(make):
+    im = Image.new("RGB", (1000, 520), "white")
+    for i, size in enumerate([28] * 5 + [14] * 2):
+        font = ImageFont.load_default(size)
+        ImageDraw.Draw(im).text((20, 20 + 70 * i), "How many cups of tea fit into a day", font=font, fill="black")
+    out = BytesIO()
+    im.save(out, "PNG")
+    assert found(make({"README.md": "![cups](a.png)", "a.png": out.getvalue()}), "small-letters") == []
