@@ -85,7 +85,9 @@ def _address(doc: Document, up: str, m: re.Match) -> str:
 
 
 _ELEMENT = re.compile(r'<(\w+)\b[^>]*\bdata-line="(\d+)"[^>]*>')
-_LINKS = {"dead-link", "dead-anchor", "dead-url"}
+# Findings that belong to one kind of element, all others mark the innermost block of their line.
+_KINDS = dict.fromkeys(("dead-link", "dead-anchor", "anchor-case", "dead-url"), "a") | {"wide-table": "table"}
+_KINDS |= dict.fromkeys([*PICTURE_RULES, "broken-picture"], "img")
 
 
 def mark(page: str, found: list[Finding]) -> str:
@@ -93,8 +95,7 @@ def mark(page: str, found: list[Finding]) -> str:
     elements = list(_ELEMENT.finditer(page))
     marks: dict[int, list[tuple[int, Finding]]] = {}
     for n, f in enumerate(found):
-        kind = {"a"} if f.rule in _LINKS else {"img"} if f.rule in PICTURE_RULES | {"broken-picture"} else set()
-        same = [m for m in elements if int(m[2]) == f.line and m[1] in kind]
+        same = [m for m in elements if int(m[2]) == f.line and m[1] == _KINDS.get(f.rule)]
         names = [w.rsplit("/", 1)[-1].strip(",:?") + '"' for w in f.message.split()]  # the message contains the address
         best = next((m for name in names for m in same if name in unquote(m[0])), same[0] if same else None)
         if best is None:

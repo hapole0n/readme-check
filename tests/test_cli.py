@@ -116,11 +116,13 @@ def test_html_report(make, tmp_path):
 
 
 def test_marks_choose_the_right_element(make):
-    text = "[good](README.md) [good](#bad-news) [bad](ż.md) [bad](#bad)\n\n- [x] on **87** beans\n\n# Bad news"
+    text = "[good](README.md) [good](#bad-news) [bad](ż.md) [bad](#bad)\n\n- [x] on **87** beans\n\n# Bad news\n\n"
+    text += f"| a | b |\n|---|---|\n| {'x' * 60} | 1 |"
     repo = make({"README.md": text, "results.json": '{"a": 1}'})
     html = page.mark(page.body(repo.documents[0]), check(repo))
     assert re.findall(r'href="(\S+)"[^>]*data-level="error"', html) == ["%C5%BC.md", "#bad"]
     assert re.search(r'<li [^>]*data-line="3"[^>]*data-level="hint" data-finding="2"', html)
+    assert re.search(r'<table [^>]*data-line="7"[^>]*data-level="hint" data-finding="3"', html)
 
 
 def test_page_keeps_links_in_order():
