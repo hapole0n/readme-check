@@ -52,8 +52,11 @@ def write_list(source: Path, table: Path) -> None:
 
 
 def withhold(table: Path) -> None:
-    """Afterwards the count can still be checked, but the table leads nobody to private data or to a person."""
-    rows = read_list(table)
+    """Afterwards the count can still be checked, but the table leads nobody to private data or to a person.
+
+    The rows without a place go to the end.
+    """
+    rows = sorted(read_list(table), key=lambda r: r["rule"] in PRIVATE)
     for r in rows:
         if r["rule"] in PRIVATE:
             r.update(repository="(withheld)", commit="", file="", line="", message=PRIVATE[r["rule"]])

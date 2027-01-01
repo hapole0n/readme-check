@@ -61,8 +61,8 @@
       "markdown-in-html": 3,
       "wide-picture": 1,
       "avif-alone": 1,
-      "name-in-file": 1,
-      "small-letters": 1
+      "small-letters": 1,
+      "name-in-file": 1
     },
     "false_by_rule": {
       "no-alt": 2,
