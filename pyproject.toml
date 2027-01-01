@@ -53,3 +53,63 @@ ignore = ["D105", "D107", "RUF001", "RUF002", "RUF003", "SIM905"]
 "src/readme_check/rules/*" = ["D103"]  # the decorator says what a rule does
 "tests/*" = ["D1"]
 "tools/*" = ["D1"]
+
+# The README of this repository is checked with the program itself, see .github/workflows/ci.yml.
+[tool.readme-check]
+avoid = ["\u2014", "\u2013", "\u00b7"]
+
+[[tool.readme-check.claims]]
+text = "it found **{}** things"
+value = "public.findings"
+
+[[tool.readme-check.claims]]
+text = "**{}** were false alarms"
+value = "public.false_alarms"
+
+[[tool.readme-check.claims]]
+text = "program znalazł **{}**"
+value = "public.findings"
+
+[[tool.readme-check.claims]]
+text = "**{}** to fałszywe alarmy"
+value = "public.false_alarms"
+
+[[tool.readme-check.claims]]
+text = "In {} well-known repositories"
+value = "public.repositories"
+
+[[tool.readme-check.claims]]
+text = "W {} znanych repozytoriach"
+value = "public.repositories"
+
+[[tool.readme-check.claims]]
+text = "{} pictures have letters"
+value = "own.by_rule.small-letters"
+
+[[tool.readme-check.claims]]
+text = "{} tables are wider"
+value = "own.by_rule.wide-table"
+
+[[tool.readme-check.claims]]
+text = "For {} of 113 README files"
+value = "parser.same_page"
+
+[[tool.readme-check.claims]]
+text = "{} tags and words were compared"
+value = "parser.tags_and_words"
+
+[[tool.readme-check.claims]]
+text = "Chromium drew {} tables"
+value = "tables_public.tables"
+
+[[tool.readme-check.claims]]
+text = "found the text {} times"
+value = "letters.found"
+
+[[tool.readme-check.claims]]
+text = "was off by {} %"
+value = "letters.middle_error_percent"
+
+[[tool.readme-check.claims]]
+text = "prints all {} rules"
+value = "rules"
