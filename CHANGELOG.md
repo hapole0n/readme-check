@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0, 1 January 2027
+## 0.1.0, 2 January 2027
 
 - Preview of README files in the light and the dark theme of GitHub, as photographs in several widths and as an HTML report with marks.
 - 26 rules for links, anchors, pictures, animations, tables, headings, HTML, translations, numbers, metadata and private words. Two more
