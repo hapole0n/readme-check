@@ -17,6 +17,9 @@ _SITE = re.compile(
     r"^\.\./\.\./(actions|commits?|compare|contributors|deployments|discussions|forks|graphs|issues|labels|milestones?"
     r"|network|packages|projects|pulls?|releases|security|stargazers|tags|tree|blob|raw|watchers|wiki)\b"
 )
+_WHOLE = re.compile(
+    r"/[\w.-]+/[\w.-]+/(blob|tree|raw|issues|pulls?|wiki|releases|discussions|actions)\b"
+)  # /OWNER/NAME/...
 _OWN = re.compile(r"top|readme|L\d+(C\d+)?(-L\d+(C\d+)?)?|fn(ref)?-[\w-]+")  # anchors that GitHub makes itself
 
 
@@ -34,6 +37,8 @@ def target(doc: Document, address: str) -> str:
 
 def problem(repo: Repo, doc: Document, address: str) -> str | None:
     """Say why a relative address does not work on GitHub, None when it does."""
+    if _WHOLE.match(address):
+        return None
     path, address = target(doc, address), unquote(address)
     if path == "." or path in repo.folders or path in repo.names or _SITE.match(path):
         return None

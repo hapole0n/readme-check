@@ -2,6 +2,7 @@
 
 python tools/results.py list PUBLIC.json TABLE.csv   writes one row for every finding of `tools/public.py`, to be read
 python tools/results.py SCRATCH                      needs in this folder: compare.json, tables.json, letters.json,
+                                                     public_tables.json (tools/tables.py),
                                                      own.json (tools/survey.py), first.json and public.json
 
 In the tables the column `right` gets `yes` or `no` for every finding, and a remark where one is needed.
@@ -92,6 +93,7 @@ def main(folder: Path) -> None:
         },
         "parser": load("compare.json"),
         "tables": {k: v for k, v in load("tables.json").items() if k != "rows"},
+        "tables_public": {k: v for k, v in load("public_tables.json").items() if k != "rows"},
         "letters": {k: v for k, v in load("letters.json").items() if k != "rows"},
         "rules": len(re.findall(r"^@rule\(", rules, re.M)),
         "test_functions": len(re.findall(r"^def test_", tests, re.M)),

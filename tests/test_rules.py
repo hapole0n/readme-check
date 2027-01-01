@@ -8,7 +8,8 @@ import pytest
 from conftest import film, found, page_of_text, picture
 from PIL import Image, ImageDraw, ImageFont
 
-from readme_check.findings import RULES
+from readme_check.cli import main
+from readme_check.findings import RULES, Repo
 from readme_check.rules.languages import pairs
 
 HOME = "/ho" + "me/anna/tea"  # in two pieces, so that this file does not contain the path of a home folder
@@ -195,7 +196,8 @@ def test_mistake_and_repair(make, rule):
 def test_links_that_work(make):
     text = (
         "[a](docs) [b](docs/) [c](docs/a%20b.md) [d](/docs/a%20b.md#two) [e](../../releases) [f](https://example.com/x)\n"
-        "[g](mailto:a@example.com) [h](#) [i](#top) [j](LICENSE?raw=1) [k](docs/a%20b.md#L10) [l](//example.com/x)"
+        "[g](mailto:a@example.com) [h](#) [i](#top) [j](LICENSE?raw=1) [k](docs/a%20b.md#L10) [l](//example.com/x)\n"
+        "[m](/anna/tea/blob/main/LICENSE)"
     )
     assert found(make({"README.md": text, "docs/a b.md": "# One\n\n# Two", "LICENSE": "x"})) == []
 
@@ -416,3 +418,12 @@ def test_a_small_line_below_large_ones_is_fine(make):
     out = BytesIO()
     im.save(out, "PNG")
     assert found(make({"README.md": "![cups](a.png)", "a.png": out.getvalue()}), "small-letters") == []
+
+
+def test_readme_that_is_a_link_to_another_file(make):
+    repo = make({"packages/tea/README.md": "![a cup](cup.png)", "cup.png": picture()})
+    (repo.root / "README.md").symlink_to("packages/tea/README.md")
+    assert [d.name for d in Repo(repo.root, repo.config).documents] == ["README.md"]
+    assert found(Repo(repo.root, repo.config)) == []
+    assert main([str(repo.root / "README.md")]) == 0
+    assert main([str(repo.root / "packages/tea/README.md")]) == 1

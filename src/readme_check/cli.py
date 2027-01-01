@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _run(a: argparse.Namespace) -> int:
-    path = a.path.resolve()
+    path = a.path.resolve() if a.path.is_dir() else a.path.parent.resolve() / a.path.name
     if not path.exists():
         raise ConfigError(f"{a.path} does not exist")
     root = _root(path)

@@ -59,7 +59,9 @@ class Repo:
     def __init__(self, root: Path, config: Config, files: list[Path] | None = None) -> None:
         self.root, self.config = root.resolve(), config
         files = config.readmes(self.root) if files is None else files
-        self.documents = [Document.open(p, self.root) for p in sorted({p.resolve() for p in files})]
+        # The folder is resolved, the file is not: a README that is a symbolic link belongs to the place of the link.
+        places = sorted({p.parent.resolve() / p.name for p in files})
+        self.documents = [Document.open(p, self.root) for p in places]
         self.documents.sort(key=lambda d: (len(d.name), d.name))
         self._pictures: dict[Path, media.Picture | None] = {}
         self._metadata: dict[Path, media.Metadata] = {}
