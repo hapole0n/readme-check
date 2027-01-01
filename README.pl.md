@@ -9,8 +9,8 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-008080)](pyproject.toml)
 
 readme-check pokazuje README tak, jak pokazuje je GitHub, i wypisuje, co jest w nim zepsute: numer linii, powód i często także
-to, co autor miał na myśli. W 49 znanych repozytoriach, do których nie była dopasowana żadna reguła, program zgłosił **330**
-rzeczy. Każda z nich została sprawdzona, a **3** to fałszywe alarmy.
+to, co autor miał na myśli. W 49 znanych repozytoriach program zgłosił **330** rzeczy. Każda z nich została sprawdzona, a **3**
+to fałszywe alarmy.
 
 ## Własne README w minutę
 
@@ -47,8 +47,8 @@ README.pl.md
 
 ![Pierwsza część strony przed poprawką i po niej. Po lewej ramki wokół błędnej liczby, dwóch martwych linków, brakującego obrazka, nagłówka, dwóch gwiazdek, obrazka bez opisu i pustej animacji, po prawej ta sama strona bez błędów](docs/assets/before-after.png)
 
-Kod wyjścia wynosi 1, gdy są błędy, a z opcją `--strict` także przy ostrzeżeniach. `readme-check --html report.html` zapisuje to
-samo jako stronę. Kliknięcie w usterkę prowadzi do jej miejsca:
+Kod wyjścia wynosi 1, gdy są błędy, a z opcją `--strict` także przy ostrzeżeniach. Kod 2 oznacza, że sam program nie mógł
+działać. `readme-check --html report.html` zapisuje to samo jako stronę. Kliknięcie w usterkę prowadzi do jej miejsca:
 
 ![Raport: po lewej usterki w trzech kolorach, po prawej strona z ramkami wokół martwego linku, brakującego obrazka i nagłówka](docs/assets/report.png)
 
@@ -64,14 +64,18 @@ readme-check --pictures out
 ![To samo README na komputerze, jasne, i na telefonie, ciemne. Oba przewijają się od pierwszej do ostatniej linii](docs/assets/phones.webp)
 
 To polecenie fotografuje każde README jako stronę repozytorium, jako stronę pojedynczego pliku i na telefonie, w jasnych i
-ciemnych kolorach. Ramki z uwagami, listy zadań, tabele, przypisy i `<picture>` z ciemną wersją wyglądają jak na GitHubie. HTML,
-który usuwa GitHub, znika także tutaj.
+ciemnych kolorach. Widać też ramki z uwagami, listy zadań, tabele, przypisy i `<picture>` z ciemną wersją, podobnie jak na
+GitHubie, ale nie identycznie: ramki nie mają na przykład ikon. HTML, który usuwa GitHub, znika także tutaj, więc żaden skrypt z
+README się nie uruchomi. Obrazka, którego nie ma w gicie, nie widać także tutaj, choć leży na dysku.
+
+Obrazki z innych serwerów pobiera przeglądarka, przy robieniu zdjęć i po otwarciu raportu. Poza tym program korzysta z sieci
+tylko wtedy, gdy podasz `--online`.
 
 ## Co sprawdza
 
 - **Linki**: pliki, których nie ma w gicie, nazwy, które różnią się wielkością liter (na Macu działają, na GitHubie nie), nagłówki, które nie
   istnieją, w tym samym pliku i w innych. Z opcją `--online` także adresy na innych serwerach.
-- **Obrazki**: brakujące, bez opisu, za ciężkie, film wstawiony jak obrazek, litery za małe na telefon, animacje, które zaczynają się od
+- **Obrazki**: brakujące albo uszkodzone, bez opisu, za ciężkie, film wstawiony jak obrazek, litery za małe na telefon, animacje, które zaczynają się od
   pustej klatki, trwają krócej niż dwie sekundy albo odtwarzają się tylko raz.
 - **Strona**: nagłówki, które pomijają poziom, tabele szersze niż telefon, tabele pokazane jako zwykły tekst, komórki, które GitHub pomija,
   HTML, który usuwa, Markdown wewnątrz HTML-a.
@@ -107,15 +111,17 @@ Pojedynczy wyjątek zapisuje się w linii nad usterką: `<!-- readme-check: igno
     arguments: --strict
 ```
 
-Usterki pojawiają się wtedy obok linii w pull requeście. Akcja potrzebuje maszyny z Linuksem albo macOS. To repozytorium
-[sprawdza w ten sposób samo siebie](.github/workflows/ci.yml), a liczby z tej strony są porównywane z plikiem [`results.json`](results.json).
+Usterki pojawiają się wtedy obok linii w pull requeście. GitHub pokazuje tam tylko część z nich, a wszystkie są w podsumowaniu
+uruchomienia. Akcja potrzebuje maszyny z Linuksem albo macOS i Pythona 3.11 lub nowszego, `ubuntu-22.04` ma starszego. To
+repozytorium [sprawdza w ten sposób samo siebie](.github/workflows/ci.yml), a główne liczby z tej strony są porównywane z plikiem
+[`results.json`](results.json).
 
 ## Jak program znajduje za małe litery
 
 Wykres, który łatwo przeczytać na monitorze, dostaje na telefonie 358 pikseli. Program ustala, jak wysokie są wtedy jego litery.
 Samego tekstu nie czyta, więc nie potrzebuje ani modelu, ani dużej biblioteki.
 
-![Wykres na telefonie, potem jego fragment powiększony cztery razy. Wokół liter pojawiają się niebieskie ramki, potem czerwona linia pod nimi i wielkość pisma: 2,7 piksela, granica to 6](docs/assets/letters.webp)
+![Wykres na telefonie, potem jego fragment powiększony cztery razy. Wokół liter pojawiają się niebieskie ramki, potem czerwona linia pod nimi i wielkość pisma: 2,5 piksela, granica to 6](docs/assets/letters.webp)
 
 1. Kształt to spójne miejsce, które różni się jasnością od otoczenia o co najmniej 40 z 255 poziomów.
 2. Wnętrze litery `o` też jest kształtem. Jeden lub dwa kształty w ramce tak wąskiej jak litera są pomijane.
@@ -129,18 +135,23 @@ litery wielkości 10 pikseli nie zostały znalezione, bo się stykają.
 
 ## Wyniki
 
-**Cudze repozytoria.** Ze 146 repozytoriów, z których pochodzą popularne pakiety npm, powstały dwie listy. Na pierwszej
-poprawiane były reguły. Druga, licząca 49 repozytoriów, została przeczytana raz, po ostatniej zmianie. Z 330 wyników 199 to
-obrazki bez opisu, a 77 to linki, które bot wpisuje do list współtwórców i które prowadzą donikąd. Wśród pozostałych są: kodeks
-postępowania, którego nie ma, film zaczynający się od pustej klatki i 4 zdjęcia ze współrzędnymi. Wszystkie wyniki, wersje
-repozytoriów i oceny są w pliku [`tools/public_findings.csv`](tools/public_findings.csv), a te z pierwszej listy w
-[`tools/public_findings_first.csv`](tools/public_findings_first.csv).
+**Cudze repozytoria.** Ze 146 repozytoriów, z których pochodzi 147 popularnych pakietów npm, powstały dwie listy. Na pierwszej
+poprawiane były reguły. Druga, licząca 49 repozytoriów, została przeczytana raz, gdy reguły były gotowe. Tylko szerokość tabel
+była wcześniej dopasowywana także na części tych samych stron. Z 330 wyników 199 to obrazki bez opisu, w tym 117 obrazków
+sponsorów, a 77 to linki, które bot wpisuje do list współtwórców i które prowadzą donikąd, wszystkie w dwóch repozytoriach.
+Wśród pozostałych 54 są: kodeks postępowania, którego nie ma, film zaczynający się od pustej klatki i 4 zdjęcia ze
+współrzędnymi.
+
+Wszystkie wyniki są w pliku [`tools/public_findings.csv`](tools/public_findings.csv), a te z pierwszej listy w
+[`tools/public_findings_first.csv`](tools/public_findings_first.csv), razem z wersją repozytorium i oceną, żeby można było
+sprawdzić to zliczenie. Nie oceniają tych projektów, bo to w większości drobiazgi. Tam, gdzie chodzi o dane prywatne, miejsce nie
+jest podane.
 
 ![Wykres słupkowy: wyniki w 49 publicznych repozytoriach według reguł, fałszywe alarmy na czerwono](docs/assets/findings.png)
 
-Fałszywe alarmy: jedno README było dowiązaniem symbolicznym, a jego obrazek leżał obok dowiązania. Dwa adresy zaczynają się od
-`/OWNER/NAME/blob/`. Być może GitHub je przyjmuje. Tego nie sprawdziłem, dlatego są policzone jako fałszywe. Oba przypadki
-zostały poprawione po zliczeniu.
+Fałszywe alarmy: wszystkie trzy były wśród 5 zgłoszeń o brakujących plikach. Jedno README było dowiązaniem symbolicznym, a jego
+obrazek leżał obok dowiązania. Dwa adresy zaczynają się od `/OWNER/NAME/blob/`. Być może GitHub je przyjmuje. Tego nie
+sprawdziłem, dlatego są policzone jako fałszywe. Oba przypadki zostały poprawione po zliczeniu.
 
 **Moje własne repozytoria.** 25 z nich było sprawdzonych, zanim obejrzał je ten program. Nie było tam już martwych linków ani
 brakujących obrazków, ale 154 obrazki mają na telefonie litery mniejsze niż 6 pikseli, a 66 tabel jest szerszych niż jego ekran.
@@ -167,6 +178,7 @@ na 291 tabelach, a niektóre z nich są też w tych repozytoriach.
 | `alt=""` był zgłaszany, choć mówi, że obrazek jest tylko ozdobą | Zgłaszany jest tylko wtedy, gdy obrazek to jedyna treść linku |
 | Brakuje `filter.webp`, może chodziło o `banner.webp`: ścieżka przed nazwą była taka sama | Porównywane są tylko nazwy, w tym samym katalogu |
 | Obrazek o wadze 7 kB był za duży, bo ma 1080 pikseli | Zgłaszane są tylko pliki powyżej 100 kB |
+| Surowy HTML był czyszczony przez wyszukiwanie i zamianę, więc cudze README mogło uruchomić skrypt w raporcie | HTML jest odczytywany i zapisywany od nowa, a sama strona zabrania skryptów |
 
 ## Ograniczenia
 
@@ -174,9 +186,12 @@ na 291 tabelach, a niektóre z nich są też w tych repozytoriach.
   [github-markdown-css](https://github.com/sindresorhus/github-markdown-css), a szerokości 838, 948 i 358 pikseli są założone.
 - Diagramy, mapy i wzory są pokazane jako ramka albo jako tekst, kod nie ma kolorów, a `:rocket:` zostaje słowem.
 - Link do nagłówka napisany wielkimi literami daje tylko wskazówkę. Nie sprawdziłem, czy GitHub takie linki wybacza.
-- Litery, które się stykają, pismo odręczne i tekst biegnący pionowo nie są znajdowane na obrazkach.
+- Litery, które się stykają, pismo odręczne i tekst biegnący pionowo nie są znajdowane na obrazkach. Powyżej 40 milionów pikseli
+  program nie szuka liter.
 - Metadane to tutaj EXIF, XMP i teksty w obrazkach oraz nagłówek filmu. Zdjęcia, które na pewno niczego nie mogą zdradzić, lepiej
   sprawdzić programem exiftool.
+- Prywatne słowa są szukane w obecnych plikach tekstowych, a nie w historii gita, w PDF ani w plikach Office.
+- Program zgłasza obrazek, którego nie da się otworzyć, ale nie zauważa takiego, który jest ucięty w połowie.
 - Testy przeszły na Linuksie, z Pythonem 3.11 i 3.13 oraz z Chromium. Windows i macOS nie były sprawdzane.
 
 Pomysły na później: hook dla pre-commit, kontrast tekstu na obrazkach, kolory w kodzie, porównanie z poprzednim wydaniem.
@@ -187,7 +202,7 @@ Pomysły na później: hook dla pre-commit, kontrast tekstu na obrazkach, kolory
 src/readme_check/   document (reads a README), github (parser, anchors), rules/, media/ (pictures, films, letters),
                     page (preview), report, browser, online, cli
 examples/           one README with ten mistakes, and the same one repaired
-tests/              135 tests: a small repository for every mistake, and the same one without it
+tests/              158 tests: a small repository for every mistake, and the same one without it
 tools/              the measurements and the films of this page
 ```
 
