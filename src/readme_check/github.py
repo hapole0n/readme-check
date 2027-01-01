@@ -70,8 +70,7 @@ class _Cleaner(HTMLParser):
         if self.hidden or tag in SWALLOWED:
             self.hidden = self.hidden or tag
         elif tag in ALLOWED:
-            kept = [(k, v or "") for k, v in attrs if _ATTRIBUTE.fullmatch(k) and not k.startswith("on")]
-            kept = [(k, v) for k, v in kept if k not in DROPPED_ATTRIBUTES and (k not in ADDRESSES or _harmless(v))]
+            kept = [(k, v or "") for k, v in attrs if _stays(tag, k, v or "")]
             if self.start is not None and tag in PLACES:
                 kept.append(("data-line", str(self.start + self.getpos()[0] - 1)))
             inside = "".join(f' {k}="{escape(v)}"' for k, v in kept)
@@ -92,13 +91,22 @@ class _Cleaner(HTMLParser):
             self.out.append(escape(data, quote=False))
 
     def handle_entityref(self, name: str) -> None:
-        self.handle_data("") if self.hidden else self.out.append(f"&{name};")
+        if not self.hidden:
+            self.out.append(f"&{name};")
 
     def handle_charref(self, name: str) -> None:
-        self.handle_data("") if self.hidden else self.out.append(f"&#{name};")
+        self.handle_entityref(f"#{name}")
 
     def handle_comment(self, data: str) -> None:
         self.out.append("\n" * data.count("\n"))
+
+
+def _stays(tag: str, name: str, value: str) -> bool:
+    """Say if an attribute is written again. `name` of a picture could hide a function: `document.querySelector`."""
+    if not _ATTRIBUTE.fullmatch(name) or name.startswith("on") or name in DROPPED_ATTRIBUTES:
+        return False
+    addresses = re.split(r"[\x00-\x20,]+", value) if name == "srcset" else [value]
+    return (tag, name) != ("img", "name") and (name not in ADDRESSES or all(_harmless(a) for a in addresses))
 
 
 def _harmless(address: str) -> bool:

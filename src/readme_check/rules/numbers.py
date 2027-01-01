@@ -40,10 +40,10 @@ def agrees(number: Number, value: float, scales: tuple[float, ...] = (1.0,)) -> 
 
 def _results(repo: Repo) -> dict[str, float] | None:
     path = repo.root / repo.config.results
-    if not path.is_file():
+    if not repo.inside(path):
         return None
     try:
-        return dict(flatten(json.loads(path.read_text(encoding="utf-8"))))
+        return dict(flatten(json.loads(path.read_text(encoding="utf-8-sig"))))
     except ValueError:
         return None
 

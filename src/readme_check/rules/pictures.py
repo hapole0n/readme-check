@@ -20,9 +20,8 @@ def local(repo: Repo) -> Iterator[tuple[Document, Image, str, Path, int]]:
         for image in doc.images:
             for address, line in [(image.src, image.line), *((s[0], s[1]) for s in image.sources)]:
                 if address and not outside(address):
-                    name = target(doc, address)
-                    path = repo.root / name
-                    if path.is_file() and path.resolve().is_relative_to(repo.root):
+                    path = repo.root / target(doc, address)
+                    if repo.inside(path):
                         yield doc, image, unquote(address), path, line
 
 
@@ -55,7 +54,7 @@ def missing_picture(repo: Repo) -> Found:
                     path = repo.root / target(doc, address)
                     if why:
                         yield doc.name, line, why
-                    elif path.is_file() and path.suffix.lower() in media.RASTER | {".svg"} and _damaged(repo, path):
+                    elif path.suffix.lower() in media.READABLE and repo.inside(path) and _damaged(repo, path):
                         yield doc.name, line, f"{unquote(address)} cannot be opened as a picture"
 
 

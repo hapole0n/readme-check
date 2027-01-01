@@ -42,9 +42,9 @@ class Config:
         own, project = root / ".readme-check.toml", root / "pyproject.toml"
         try:
             if own.is_file():
-                return cls.make(tomllib.loads(own.read_text(encoding="utf-8")), own.name)
+                return cls.make(tomllib.loads(own.read_text(encoding="utf-8-sig")), own.name)
             if project.is_file():
-                data = tomllib.loads(project.read_text(encoding="utf-8"))
+                data = tomllib.loads(project.read_text(encoding="utf-8-sig"))
                 return cls.make(data.get("tool", {}).get("readme-check", {}), project.name)
         except ValueError as e:  # no TOML, or no UTF-8
             raise ConfigError(f"{own.name if own.is_file() else project.name}: {e}") from None
@@ -64,8 +64,11 @@ class Config:
                 value = float(value)
             if not isinstance(value, wanted):
                 raise ConfigError(f"{where}: {key} has to be of the type {wanted.__name__}")
+            kind = dict if name == "claims" else str
+            if wanted is list and not all(isinstance(x, kind) for x in value):
+                raise ConfigError(f"{where}: {key} has to be a list of the type {kind.__name__}")
             setattr(out, name, value)
         for claim in out.claims:
-            if set(claim) != {"text", "value"} or "{}" not in claim["text"]:
+            if set(claim) != {"text", "value"} or "{}" not in str(claim["text"]) or not isinstance(claim["value"], str):
                 raise ConfigError(f'{where}: a claim needs text = "about {{}} MB" and value = "path.in.results"')
         return out

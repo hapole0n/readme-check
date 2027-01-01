@@ -15,7 +15,7 @@ _MEASURE = """() => ({
   tables: [...document.querySelectorAll(".markdown-body table")].map(t => [
     +(t.dataset.line || 0), t.scrollWidth, t.clientWidth]),
   broken: [...document.images].filter(i => !i.naturalWidth && !/^https?:/.test(i.getAttribute("src") || ""))
-    .map(i => [+(i.dataset.line || 0), (i.getAttribute("src") || "").split("/").pop()]),
+    .map(i => [+(i.dataset.line || 0), (i.getAttribute("src") || "").split(/[/#]/).pop()]),
   height: document.documentElement.scrollHeight,
 })"""
 
@@ -42,7 +42,8 @@ def pictures(repo: Repo, folder: Path, widths: list[int], themes: list[str]) -> 
                 for width in widths:
                     source = Path(temp) / "page.html"
                     up = repo.root.as_uri() + "/"
-                    source.write_text(page.whole(doc, theme, width, up, repo.config.column), encoding="utf-8")
+                    html = page.whole(doc, theme, width, up, repo.config.column, repo.names)
+                    source.write_text(html, encoding="utf-8")
                     tab = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)
                     tab.goto(source.as_uri(), wait_until="load")
                     facts = tab.evaluate(_MEASURE)

@@ -13,7 +13,8 @@ from .containers import Clock, clock
 
 # What Pillow and the sizes in an SVG say about bad files.
 BROKEN = (ArithmeticError, EOFError, LookupError, OSError, RuntimeError, SyntaxError, ValueError, struct.error)
-BROKEN += (Image.DecompressionBombError,)
+LARGEST = 40_000_000  # pixels. Above that decoding takes a gigabyte of memory and more
+Image.MAX_IMAGE_PIXELS = None  # a photo of 200 megapixels may have coordinates too. Nothing above LARGEST is decoded
 
 
 @dataclass
@@ -32,9 +33,9 @@ def measure(path: Path) -> Picture | None:
         if path.suffix.lower() == ".svg":
             return _svg(path.read_text(encoding="utf-8", errors="replace"))
         with Image.open(path) as im:
-            turned = path.suffix.lower() in {".jpg", ".jpeg"} and im.getexif().get(0x0112, 1) >= 5
+            turned = im.format in {"JPEG", "MPO"} and im.getexif().get(0x0112, 1) >= 5
             out = Picture(*(im.size[::-1] if turned else im.size), clock=clock(path))
-            if out.clock:
+            if out.clock and im.width * im.height <= LARGEST:
                 out.empty_start = _flat(im.convert("RGB"))
             return out
     except BROKEN:

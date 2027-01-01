@@ -2,11 +2,12 @@
 
 import struct
 import warnings
+import zlib
 from io import BytesIO
 
 import pytest
 from conftest import film, page_of_text, picture
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFile, ImageFont
 
 from readme_check import media
 from readme_check.media.containers import clock
@@ -128,6 +129,19 @@ def test_font_size_of_an_animation_that_begins_without_text(tmp_path):
         empty = Image.new("RGB", im.size, "white")
         empty.save(tmp_path / "a.gif", save_all=True, append_images=[im.convert("RGB")] * 9, duration=100)
     assert media.font_sizes(tmp_path / "a.gif", 1000)[0] == pytest.approx(20, rel=0.12)
+
+
+def test_a_huge_picture_is_measured_and_not_decoded(tmp_path, monkeypatch):
+    def chunk(name: bytes, content: bytes) -> bytes:
+        return struct.pack(">I", len(content)) + name + content + struct.pack(">I", zlib.crc32(name + content))
+
+    head = chunk(b"IHDR", struct.pack(">IIBBBBB", 16_000, 16_000, 8, 2, 0, 0, 0))  # Pillow alone refuses this size
+    path, decoded = tmp_path / "a.png", []
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + head + chunk(b"IDAT", b"") + chunk(b"IEND", b""))
+    monkeypatch.setattr(ImageFile.ImageFile, "load", lambda im: decoded.append(im.size))
+    assert media.measure(path) == media.Picture(16_000, 16_000)
+    assert media.font_sizes(path, 358) == [] and media.metadata(path) == media.Metadata()
+    assert decoded == []
 
 
 def test_pictures_without_text(tmp_path):

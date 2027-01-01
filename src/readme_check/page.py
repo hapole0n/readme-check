@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html as h
 import re
+from collections.abc import Collection
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
@@ -54,8 +55,11 @@ def _fence(self: RendererHTML, tokens: list, i: int, options: object, env: objec
     return f'<div class="highlight"><pre><code>{h.escape(t.content)}</code></pre></div>\n'
 
 
-def body(doc: Document, up: str = "") -> str:
-    """Content of the page. `up` leads from the page to the root of the repository."""
+def body(doc: Document, up: str = "", names: Collection[str] | None = None) -> str:
+    """Content of the page. `up` leads from the page to the root of the repository.
+
+    `names` are the published files. Any other picture stays broken, as on GitHub, although it may lie on this computer.
+    """
     md = github.parser()
     for name, function in (("html_block", _html), ("html_inline", _html), ("fence", _fence)):
         md.add_render_rule(name, function)
@@ -75,16 +79,18 @@ def body(doc: Document, up: str = "") -> str:
                 c.attrSet("data-line", str(inner))
             inner += c.type in {"softbreak", "hardbreak"} or c.content.count("\n") * (c.type == "html_inline")
     page = md.renderer.render(tokens, md.options, {})
-    return re.sub(r'(\s(?:src|srcset|href)=)(["\'])([^"\']*)\2', lambda m: _address(doc, up, m), page)
+    return re.sub(r'(\s(?:src|srcset|href)=)(["\'])([^"\']*)\2', lambda m: _address(doc, up, names, m), page)
 
 
-def _address(doc: Document, up: str, m: re.Match) -> str:
+def _address(doc: Document, up: str, names: Collection[str] | None, m: re.Match) -> str:
     out = []
     for part in m[3].split(",") if "srcset" in m[1] else [m[3]]:
         address, _, size = part.strip().partition(" ")
         if address and not address.startswith("#") and not outside(address):
             anchor = "#" + address.split("#", 1)[1] if "#" in address else ""
-            address = up + quote(target(doc, h.unescape(address))) + anchor
+            name = target(doc, h.unescape(address))
+            there = names is None or "href" in m[1] or name in names
+            address = (up if there else "about:invalid#") + quote(name) + anchor
         out.append(f"{address} {size}".strip())
     return f"{m[1]}{m[2]}{', '.join(out)}{m[2]}"
 
@@ -118,14 +124,16 @@ def mark(page: str, found: list[Finding]) -> str:
     return page
 
 
-def whole(doc: Document, theme: str, width: int, up: str = "", wide: int = 838) -> str:
+def whole(
+    doc: Document, theme: str, width: int, up: str = "", wide: int = 838, names: Collection[str] | None = None
+) -> str:
     """Give a complete HTML page for one README, one theme and one width of the window."""
     policy = POLICY.format("'none'")
     return (
         f'<!doctype html><html lang="en"><meta charset="utf-8">{policy}<title>{h.escape(doc.name)}</title>'
         f"<style>{styles(theme)}{BOX.replace('var(--rc-page)', COLOURS[theme])}</style>"
         f'<div class="rc-page" style="width:{column(width, wide)}px;max-width:100%">'
-        f'<article class="markdown-body">{body(doc, up)}</article></div></html>'
+        f'<article class="markdown-body">{body(doc, up, names)}</article></div></html>'
     )
 
 

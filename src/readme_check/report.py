@@ -106,7 +106,7 @@ def as_html(repo: Repo, found: list[Finding], out: Path) -> str:
             f"<small>line {f.line}, {f.rule}</small></button>"
             for n, f in enumerate(mine)
         ]
-        text_ = page.mark(page.body(doc, up), mine)
+        text_ = page.mark(page.body(doc, up, repo.names), mine)
         main.append(f'<section id="p{i}"><article class="markdown-body">{text_}</article></section>')
     others = [f for f in found if f.file not in {d.name for d in repo.documents}]
     if others:

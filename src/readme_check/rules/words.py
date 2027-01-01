@@ -17,7 +17,11 @@ BINARY = media.ALL - {".svg"} | set(".ico .pdf .zip .gz .ttf .otf .woff .woff2 .
 def _patterns(path: Path) -> list[tuple[int, re.Pattern]]:
     """One word or phrase per line, `re:` begins a regular expression, `#` a remark."""
     out = []
-    for i, row in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    try:
+        rows = path.read_text(encoding="utf-8-sig").splitlines()
+    except ValueError as e:
+        raise ConfigError(f"the word list {path.name}: {e}") from None
+    for i, row in enumerate(rows, 1):
         row = row.strip()
         if not row or row.startswith("#"):
             continue

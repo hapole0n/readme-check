@@ -49,6 +49,8 @@ def problem(repo: Repo, doc: Document, address: str) -> str | None:
     if same:
         return f"{address} differs from {same} in upper and lower case, GitHub makes a difference"
     if os.path.exists(repo.root / path):
+        if not (repo.root / path).resolve().is_relative_to(repo.root):
+            return f"{address} is a link that leaves the repository"
         return f"{address} exists on this computer, but is not in git"
     near = _near(path, repo.files)
     return f"{address} does not exist" + (f", did you mean {near}?" if near else "")

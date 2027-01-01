@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 from .containers import boxes
-from .size import BROKEN
+from .size import BROKEN, LARGEST
 
 FILM = frozenset({".mp4", ".mov", ".m4v", ".webm", ".mkv"})
 _NOBODY = "runner|user|username|you|me|name|tmp|ubuntu|pi|node|git|app|docker|vscode|jovyan|Public|Shared"
@@ -40,7 +40,8 @@ def _picture(path: Path) -> Metadata:
     out = Metadata()
     try:
         with Image.open(path) as im:
-            exif = im.getexif()
+            last = im.format == "PNG" and "exif" not in im.info  # Pillow decodes a PNG to look for EXIF at its end
+            exif = Image.Exif() if last and im.width * im.height > LARGEST else im.getexif()
             gps = exif.get_ifd(0x8825)
             out.position = 2 in gps and any(float(x) for x in gps[2])
             tags = {**exif, **exif.get_ifd(0x8769)}

@@ -83,10 +83,32 @@ def test_problems_of_the_program_itself(make, tmp_path, capsys):
         "colum = 3": "no setting colum",
         "column = '3'": "type int",
         "column": ".readme-check.toml",
+        "ignore = [3]": "list of the type str",
+        'claims = [{text = "{} cups", value = 3}]': "a claim needs",
+        "avoid = ['\udcff']": "can't decode",
     }.items():
-        (root / ".readme-check.toml").write_text(text)
+        (root / ".readme-check.toml").write_text(text, errors="surrogateescape")
         assert main([str(root)]) == 2
         assert message in capsys.readouterr().err
+    for wrong in (["--widths", "wide"], ["--widths", "0"], ["--themes", "blue"]):
+        with pytest.raises(SystemExit, match="2"):
+            main([str(root), "--pictures", "out", *wrong])
+
+
+def test_a_fault_of_the_program_is_no_error_in_the_readme(make, monkeypatch, capsys):
+    monkeypatch.setattr("readme_check.cli.check", lambda repo: 1 / 0)
+    assert main([str(make({"README.md": "x"}).root)]) == 2
+    assert "ZeroDivisionError" in (err := capsys.readouterr().err) and "a fault of the program" in err
+
+
+def test_files_from_windows(make, tmp_path, capsys):
+    (tmp_path / "words.txt").write_text("\ufeffearl grey\n")  # Notepad begins a file with a byte order mark
+    root = make({"README.md": "\ufeff# Tea\n\nEarl Grey", ".readme-check.toml": "\ufeffcolumn = 700"}).root
+    assert main([str(root), "--words", str(tmp_path / "words.txt")]) == 1
+    assert "line 1 of the private list" in capsys.readouterr().out
+    (tmp_path / "words.txt").write_bytes(b"caf\xe9")
+    assert main([str(root), "--words", str(tmp_path / "words.txt")]) == 2
+    assert "words.txt" in capsys.readouterr().err
 
 
 def test_private_list_that_is_not_here(make, tmp_path, capsys):
@@ -130,6 +152,18 @@ def test_page_keeps_links_in_order():
     html = page.body(doc, "../")
     for part in ('href="../b.md#c"', 'src="../e.png"', 'href="#g"', 'srcset="../docs/h.png 2x"', 'src="../docs/i.png"'):
         assert part in html
+
+
+def test_page_shows_only_published_pictures():
+    doc = Document('![a](a.png) ![b](../b.png) <img srcset="c.png" src="https://example.com/d.png"> [e](../e.png)')
+    html = page.body(doc, "../", {"a.png"})
+    assert re.findall(r'(?:src|href|srcset)="(\S+)"', html) == [
+        "../a.png",
+        "about:invalid#../b.png",
+        "about:invalid#c.png",
+        "https://example.com/d.png",
+        "../../e.png",
+    ]
 
 
 def test_rules_are_listed(capsys):

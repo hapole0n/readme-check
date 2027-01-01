@@ -2,6 +2,7 @@
 
 import json
 import struct
+import subprocess
 from io import BytesIO
 
 import pytest
@@ -457,6 +458,28 @@ def test_nothing_outside_of_the_repository_is_opened(make):
     assert [m for _, _, _, m in found(repo)] == ["../big.png leaves the repository"]
     (repo.root / "README.pl.md").symlink_to("../big.png")
     assert [d.name for d in Repo(repo.root, repo.config).documents] == ["README.md"]
+
+
+def test_links_that_lead_out_of_the_repository(make):
+    text = "![a](a.jpg)\n[b](b.md#tea) **5** cups"
+    repo = make({"README.md": text}, claims=[{"text": "**{}** cups", "value": "cups"}])
+    for name, content in {"a.jpg": gps(), "b.md": "# Tea time", "results.json": '{"cups": 84}'}.items():
+        (repo.root.parent / name).write_bytes(content if isinstance(content, bytes) else content.encode())
+        (repo.root / name).symlink_to(f"../{name}")
+    subprocess.run(["git", "-C", str(repo.root), "add", "."], check=True)
+    assert found(Repo(repo.root, repo.config)) == [
+        ("claim", "README.md", 1, "results.json has no number cups"),
+        ("missing-picture", "README.md", 1, "a.jpg is a link that leaves the repository"),
+        ("dead-link", "README.md", 2, "b.md#tea is a link that leaves the repository"),
+    ]
+
+
+def test_names_that_are_too_long(make):
+    text = f"![a]({'a' * 300}.png)\n[b]({'b' * 300}.md#c)"
+    assert [(rule, line) for rule, _, line, _ in found(make({"README.md": text}))] == [
+        ("missing-picture", 1),
+        ("dead-link", 2),
+    ]
 
 
 def test_byte_order_mark_is_no_text(make):

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
@@ -58,14 +59,24 @@ class Repo:
 
     def __init__(self, root: Path, config: Config, files: list[Path] | None = None) -> None:
         self.root, self.config = root.resolve(), config
+        self._inside: dict[Path, bool] = {}
         files = config.readmes(self.root) if files is None else files
         # The folder is resolved, the file is not: a README that is a symbolic link belongs to the place of the link.
-        places = sorted({p.parent.resolve() / p.name for p in files if p.resolve().is_relative_to(self.root)})
+        places = sorted({p.parent.resolve() / p.name for p in files if self.inside(p)})
         self.documents = [Document.open(p, self.root) for p in places]
         self.documents.sort(key=lambda d: (len(d.name), d.name))
         self._pictures: dict[Path, media.Picture | None] = {}
         self._metadata: dict[Path, media.Metadata] = {}
         self._others: dict[Path, Document] = {}
+
+    def inside(self, path: Path) -> bool:
+        """Say if this is a file of the repository. A link may lead out of it, what lies there is never opened."""
+        if not os.path.isfile(path):  # False, and no error, for a name that is too long
+            return False
+        folder = path.parent
+        if folder not in self._inside:
+            self._inside[folder] = folder.resolve().is_relative_to(self.root)
+        return self._inside[folder] and (not os.path.islink(path) or path.resolve().is_relative_to(self.root))
 
     @cached_property
     def tracked(self) -> frozenset[str] | None:
@@ -84,9 +95,9 @@ class Repo:
     def files(self) -> list[str]:
         """All files that would be published, from the root."""
         if self.tracked is not None:
-            return sorted(f for f in self.tracked if (self.root / f).is_file())
+            return sorted(f for f in self.tracked if self.inside(self.root / f))
         skip = {".git", ".venv", "venv", "node_modules", "__pycache__"}
-        every = (p.relative_to(self.root) for p in self.root.rglob("*") if p.is_file())
+        every = (p.relative_to(self.root) for p in self.root.rglob("*") if self.inside(p))
         return sorted(p.as_posix() for p in every if not skip & set(p.parts))
 
     @cached_property

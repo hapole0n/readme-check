@@ -5,12 +5,26 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import traceback
 from pathlib import Path
 
-from . import __version__, browser, online, report
+from . import __version__, browser, online, page, report
 from .check import allowed, check, order
 from .config import Config, ConfigError
 from .findings import RULES, Repo
+
+
+def _widths(text: str) -> list[int]:
+    numbers = [int(x) if x.strip().isdecimal() else 0 for x in text.split(",")]
+    if min(numbers) < 200:
+        raise argparse.ArgumentTypeError("pixels are needed, 200 and more: 1280,390")
+    return numbers
+
+
+def _themes(text: str) -> list[str]:
+    if not set(text.split(",")) <= set(page.COLOURS):
+        raise argparse.ArgumentTypeError(f"there are only these: {','.join(page.COLOURS)}")
+    return text.split(",")
 
 
 def _arguments() -> argparse.ArgumentParser:
@@ -21,8 +35,8 @@ def _arguments() -> argparse.ArgumentParser:
     p.add_argument("--format", choices=["text", "json", "github"], default="text", help="github: for GitHub Actions")
     p.add_argument("--html", type=Path, metavar="FILE", help="write a report: the page with marks and a list")
     p.add_argument("--pictures", type=Path, metavar="FOLDER", help="photograph the page (needs Playwright)")
-    p.add_argument("--widths", default="1280,1012,390", help="widths of the window for --pictures")
-    p.add_argument("--themes", default="light,dark", help="themes for --pictures")
+    p.add_argument("--widths", default="1280,1012,390", type=_widths, help="widths of the window for --pictures")
+    p.add_argument("--themes", default="light,dark", type=_themes, help="themes for --pictures")
     p.add_argument("--words", metavar="FILE", help="list of private words, one per line")
     p.add_argument("--online", action="store_true", help="ask the servers of all links too")
     p.add_argument("--ignore", action="append", default=[], metavar="RULE", help="leave out a rule")
@@ -44,7 +58,10 @@ def main(argv: list[str] | None = None) -> int:
         return _run(a)
     except (ConfigError, browser.NoBrowserError) as e:
         print(f"readme-check: {e}", file=sys.stderr)
-        return 2
+    except Exception:  # exit code 1 says that the README has errors, here the program has one
+        traceback.print_exc()
+        print("readme-check: this is a fault of the program, not of the README", file=sys.stderr)
+    return 2
 
 
 def _run(a: argparse.Namespace) -> int:
@@ -66,9 +83,8 @@ def _run(a: argparse.Namespace) -> int:
     if a.online:
         found = order(repo, found + allowed(repo, online.check(repo)))
     if a.pictures:
-        widths = [int(x) for x in a.widths.split(",")]
-        files, more = browser.pictures(repo, a.pictures, widths, a.themes.split(","))
-        if min(widths) < 500:  # measured is better than estimated
+        files, more = browser.pictures(repo, a.pictures, a.widths, a.themes)
+        if min(a.widths) < 500:  # measured is better than estimated
             found = [f for f in found if f.rule != "wide-table"]
         known = {(f.file, f.line) for f in found if f.rule in {"missing-picture", "film-as-picture"}}
         more = [f for f in more if f.rule != "broken-picture" or (f.file, f.line) not in known]
@@ -83,8 +99,8 @@ def _run(a: argparse.Namespace) -> int:
         print(report.text(repo, found, len(found) if a.all else 5))
     else:
         print({"json": report.as_json, "github": report.annotations}[a.format](repo, found))
-    if a.format == "github" and (page := os.environ.get("GITHUB_STEP_SUMMARY")):
-        with open(page, "a", encoding="utf-8") as f:
+    if a.format == "github" and (run := os.environ.get("GITHUB_STEP_SUMMARY")):
+        with open(run, "a", encoding="utf-8") as f:
             f.write(report.job_summary(repo, found))
     bad = {"error", "warning"} if a.strict else {"error"}
     return int(any(f.level in bad for f in found))
