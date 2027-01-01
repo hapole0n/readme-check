@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Callable, Iterator
 from html import escape
 from html.parser import HTMLParser
 
@@ -26,6 +27,8 @@ _WORD = frozenset("Lu Ll Lt Lm Lo Mn Mc Me Nd Nl Pc".split())
 
 _ATTRIBUTE = re.compile(r"[a-z_:][\w:.-]*")
 ADDRESSES = frozenset({"href", "src", "srcset", "cite", "longdesc"})
+# Scripts, attributes that make a browser load something, and the marks of this program. GitHub leaves them out too.
+_NEVER = re.compile(r"on|data-|(?:background|lowsrc|dynsrc|ping|attributionsrc)$")
 
 
 def parser() -> MarkdownIt:
@@ -62,15 +65,17 @@ class Slugs:
 class _Cleaner(HTMLParser):
     """Writes raw HTML again, only with what GitHub lets through. Nothing is copied as it stands."""
 
-    def __init__(self, line: int | None) -> None:
+    def __init__(self, line: int | None, place: Callable[[str, str], str] | None) -> None:
         super().__init__(convert_charrefs=False)
-        self.start, self.out, self.hidden = line, [], ""
+        self.start, self.place, self.out, self.hidden = line, place, [], ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if self.hidden or tag in SWALLOWED:
             self.hidden = self.hidden or tag
         elif tag in ALLOWED:
             kept = [(k, v or "") for k, v in attrs if _stays(tag, k, v or "")]
+            if self.place:
+                kept = [(k, self.place(k, v) if k in {"href", "src", "srcset"} else v) for k, v in kept]
             if self.start is not None and tag in PLACES:
                 kept.append(("data-line", str(self.start + self.getpos()[0] - 1)))
             inside = "".join(f' {k}="{escape(v)}"' for k, v in kept)
@@ -103,21 +108,47 @@ class _Cleaner(HTMLParser):
 
 def _stays(tag: str, name: str, value: str) -> bool:
     """Say if an attribute is written again. `name` of a picture could hide a function: `document.querySelector`."""
-    if not _ATTRIBUTE.fullmatch(name) or name.startswith("on") or name in DROPPED_ATTRIBUTES:
+    if not _ATTRIBUTE.fullmatch(name) or _NEVER.match(name) or name in DROPPED_ATTRIBUTES:
         return False
     addresses = re.split(r"[\x00-\x20,]+", value) if name == "srcset" else [value]
-    return (tag, name) != ("img", "name") and (name not in ADDRESSES or all(_harmless(a) for a in addresses))
+    return (tag, name) != ("img", "name") and (name not in ADDRESSES or all(harmless(a) for a in addresses))
 
 
-def _harmless(address: str) -> bool:
+def trimmed(address: str) -> str:
+    """Address as a browser reads it: nothing invisible at its ends, no tabs and line breaks in it."""
+    return re.sub(r"[\t\n\r]", "", re.sub(r"^[\x00-\x20]+|[\x00-\x20]+$", "", address))
+
+
+def harmless(address: str) -> bool:
     """Say if an address has no scheme or http, https, mailto. Browsers skip control characters."""
     scheme = re.match(r"([^/?#]*?):", re.sub(r"[\x00-\x20]", "", address))
     return not scheme or scheme[1].lower() in {"http", "https", "mailto"}
 
 
-def clean(html: str, line: int | None = None) -> str:
-    """Raw HTML as GitHub lets it through. With `line`, links and pictures get `data-line`, for the marks."""
-    cleaner = _Cleaner(line)
+def sources(srcset: str) -> Iterator[tuple[str, str]]:
+    """Addresses of `srcset` with their sizes. An address may contain commas, it ends before a space."""
+    address, size = "", []
+    for word in re.split(r"[ \t\n\f\r]+", srcset):
+        if address:
+            more, comma, word = word.partition(",")
+            size.append(more)
+            if not comma:
+                continue
+            yield address, " ".join(size).strip()
+        address, size = word.strip(","), []
+        if address and word.endswith(","):
+            yield address, ""
+            address = ""
+    if address:
+        yield address, " ".join(size).strip()
+
+
+def clean(html: str, line: int | None = None, place: Callable[[str, str], str] | None = None) -> str:
+    """Raw HTML as GitHub lets it through. With `line`, links and pictures get `data-line`, for the marks.
+
+    `place` gets the name and the value of every `href`, `src` and `srcset` and gives the address for the preview.
+    """
+    cleaner = _Cleaner(line, place)
     cleaner.feed(html)
     cleaner.close()
     return "".join(cleaner.out)

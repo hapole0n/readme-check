@@ -176,3 +176,10 @@ def test_position_in_xmp(tmp_path):
         warnings.simplefilter("ignore")
         (tmp_path / "a.webp").write_bytes(picture(kind="WEBP", xmp=xmp))
     assert media.metadata(tmp_path / "a.webp").position
+
+
+def test_only_the_creator_in_xmp_is_a_name(tmp_path):
+    for creator, people in (("<rdf:li>Anna</rdf:li>", ["dc:creator"]), ("", [])):
+        xmp = f"<dc:creator>{creator}</dc:creator><dc:subject><rdf:li>tea</rdf:li></dc:subject>"
+        (tmp_path / "a.webp").write_bytes(picture(kind="WEBP", xmp=xmp.encode()))
+        assert media.metadata(tmp_path / "a.webp").people == people

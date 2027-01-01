@@ -210,17 +210,17 @@ class _Reader:
             self.heading = (int(tag[1]), line, [])
         elif tag == "a" and "href" in attrs:
             self.nameless = [] if not attrs.get("aria-label") else None
-            doc.links.append(Link(attrs["href"], line))
+            doc.links.append(Link(github.trimmed(attrs["href"]), line))
         elif tag == "picture":
             self.picture = []
         elif tag == "source" and self.picture is not None:
-            for address in attrs.get("srcset", "").split(","):
-                if address.strip():
-                    self.picture.append((address.split()[0], line, attrs.get("type", "")))
+            pieces = github.sources(attrs.get("srcset", ""))
+            self.picture += [(github.trimmed(a), line, attrs.get("type", "")) for a, _ in pieces]
         elif tag == "img":
             alt = attrs.get("alt", "").strip()
             silent = not alt and ("alt" not in attrs or not html)
-            image = Image(attrs.get("src", ""), line, alt, silent, attrs.get("width"), self.picture or [])
+            src = github.trimmed(attrs.get("src", ""))
+            image = Image(src, line, alt, silent, attrs.get("width"), self.picture or [])
             doc.images.append(image)
             if alt:
                 self.nameless = None

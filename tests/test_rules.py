@@ -3,6 +3,7 @@
 import json
 import struct
 import subprocess
+import time
 from io import BytesIO
 
 import pytest
@@ -453,6 +454,13 @@ def test_picture_that_cannot_be_opened(make):
     ]
 
 
+def test_a_postscript_program_is_no_picture(make):
+    program = "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 400 200\n%%EndComments\n(tea) print\nshowpage\n"
+    assert found(make({"README.md": "![a](a.png)", "a.png": program})) == [  # Pillow would let Ghostscript run it
+        ("missing-picture", "README.md", 1, "a.png cannot be opened as a picture")
+    ]
+
+
 def test_nothing_outside_of_the_repository_is_opened(make):
     repo = make({"README.md": "![a](../big.png)", "../big.png": noise(3000)}, untracked=("../big.png",))
     assert [m for _, _, _, m in found(repo)] == ["../big.png leaves the repository"]
@@ -484,3 +492,24 @@ def test_names_that_are_too_long(make):
 
 def test_byte_order_mark_is_no_text(make):
     assert found(make({"README.md": "\ufeff# Tea\n\n[a](#tea)"})) == []
+
+
+def test_commas_in_an_address(make):
+    text = '<picture><source srcset="https://example.com/w_1,h_2/a.png 2x, a.png"><img src="a.png" alt="a"></picture>'
+    assert found(make({"README.md": text, "a.png": picture()})) == []
+
+
+def test_link_in_git_to_a_file_that_is_not(make):
+    repo = make({"README.md": "![a](a.png)", "private.png": picture()}, untracked=("private.png",))
+    for name in ("a.png", "README.pl.md"):
+        (repo.root / name).symlink_to("private.png")
+        subprocess.run(["git", "-C", str(repo.root), "add", name], check=True)
+    assert found(Repo(repo.root, repo.config)) == [
+        ("missing-picture", "README.md", 1, "a.png exists on this computer, but is not in git")
+    ]
+
+
+def test_a_comment_full_of_spaces_takes_no_time(make):
+    start = time.process_time()
+    assert found(make({"README.md": "<!-- readme-check: ignore" + " " * 3000})) == []
+    assert time.process_time() - start < 3

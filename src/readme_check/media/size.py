@@ -14,6 +14,8 @@ from .containers import Clock, clock
 # What Pillow and the sizes in an SVG say about bad files.
 BROKEN = (ArithmeticError, EOFError, LookupError, OSError, RuntimeError, SyntaxError, ValueError, struct.error)
 LARGEST = 40_000_000  # pixels. Above that decoding takes a gigabyte of memory and more
+# Pillow looks into the file, not at its name, and knows more kinds: for EPS it starts Ghostscript, which runs the file.
+FORMATS = ("PNG", "JPEG", "GIF", "WEBP", "AVIF", "BMP", "TIFF")
 Image.MAX_IMAGE_PIXELS = None  # a photo of 200 megapixels may have coordinates too. Nothing above LARGEST is decoded
 
 
@@ -32,7 +34,7 @@ def measure(path: Path) -> Picture | None:
     try:
         if path.suffix.lower() == ".svg":
             return _svg(path.read_text(encoding="utf-8", errors="replace"))
-        with Image.open(path) as im:
+        with Image.open(path, formats=FORMATS) as im:
             turned = im.format in {"JPEG", "MPO"} and im.getexif().get(0x0112, 1) >= 5
             out = Picture(*(im.size[::-1] if turned else im.size), clock=clock(path))
             if out.clock and im.width * im.height <= LARGEST:

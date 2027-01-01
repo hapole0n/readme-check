@@ -13,7 +13,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageFilter
 
-from .size import BROKEN, LARGEST, measure
+from .size import BROKEN, FORMATS, LARGEST, measure
 
 Box = tuple[int, int, int, int]  # left, top, right, bottom
 X_HEIGHT = 0.52  # small letters of common fonts are about half as high as the size of the font
@@ -33,7 +33,7 @@ def font_sizes(path: Path, width: float) -> list[float]:
         sizes = [float(x) for x in sizes if x.count(".") < 2 and x != "."]
         return [x * width / info.width for x in sizes] if info and info.width else []
     try:
-        with Image.open(path) as im:
+        with Image.open(path, formats=FORMATS) as im:
             if im.width * im.height > LARGEST:
                 return []
             heights = _heights(im)

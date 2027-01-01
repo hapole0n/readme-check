@@ -23,7 +23,7 @@ runs:
         MORE: ${{ inputs.arguments }}
         PICTURES: ${{ inputs.pictures }}
       run: |
-        python3 -m venv "$RUNNER_TEMP/readme-check"
+        python3 -I -m venv "$RUNNER_TEMP/readme-check"
         . "$RUNNER_TEMP/readme-check/bin/activate"
         pip install --quiet "$GITHUB_ACTION_PATH${PICTURES:+[pictures]}"
         if [ -n "$PICTURES" ]; then playwright install --with-deps chromium; fi

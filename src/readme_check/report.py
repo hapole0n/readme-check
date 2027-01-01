@@ -5,12 +5,16 @@ from __future__ import annotations
 import hashlib
 import html as h
 import json
+import re
 from base64 import b64encode
 from collections import Counter
 from pathlib import Path
 
 from . import page
 from .findings import LEVELS, Finding, Repo
+
+# Signs that move the cursor, change the title of a terminal or turn the text round. Lines and tabs stay.
+_INVISIBLE = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]")
 
 
 def summary(found: list[Finding]) -> str:
@@ -33,7 +37,7 @@ def text(repo: Repo, found: list[Finding], most: int = 5) -> str:
                 rows.append(f"{f.line or '-':>5}  {f.level:<7}  {f.rule:<{wide}}  {f.message}")
         rows += [f"{'':>14}  {r:<{wide}}  and {n - most} more, --all shows them" for r, n in seen.items() if n > most]
         rows.append("")
-    return "\n".join([*rows, summary(found)])
+    return _INVISIBLE.sub("\ufffd", "\n".join([*rows, summary(found)]))
 
 
 def as_json(repo: Repo, found: list[Finding]) -> str:
@@ -60,7 +64,7 @@ def annotations(repo: Repo, found: list[Finding]) -> str:
         f"::{names[f.level]} file={escape(f.file, ':,')},line={max(1, f.line)},title={f.rule}::{escape(f.message)}"
         for f in found
     ]
-    return "\n".join([*rows, summary(found)])
+    return _INVISIBLE.sub("\ufffd", "\n".join([*rows, summary(found)]))
 
 
 def job_summary(repo: Repo, found: list[Finding]) -> str:

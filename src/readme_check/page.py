@@ -5,7 +5,7 @@ from __future__ import annotations
 import html as h
 import re
 from collections.abc import Collection
-from functools import cache
+from functools import cache, partial
 from importlib.resources import files
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -30,6 +30,8 @@ POLICY = (
     "media-src * file:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; script-src {}\">"
 )
 COLOURS = {"light": "#ffffff", "dark": "#0d1117"}
+# A browser would open these files as a page and run the scripts in them, GitHub shows their source.
+_ACTIVE = re.compile(r"\.(?:x?html?|xht|shtml|mht(?:ml)?|svgz?|xml|xslt?)$", re.I)
 
 
 @cache
@@ -44,7 +46,7 @@ def column(width: int, wide: int = 838) -> int:
 
 
 def _html(self: RendererHTML, tokens: list, i: int, options: object, env: object) -> str:
-    return github.clean(tokens[i].content, tokens[i].meta.get("line"))
+    return github.clean(tokens[i].content, tokens[i].meta.get("line"), env["place"])
 
 
 def _fence(self: RendererHTML, tokens: list, i: int, options: object, env: object) -> str:
@@ -64,6 +66,7 @@ def body(doc: Document, up: str = "", names: Collection[str] | None = None) -> s
     for name, function in (("html_block", _html), ("html_inline", _html), ("fence", _fence)):
         md.add_render_rule(name, function)
     tokens, slugs, line = md.parse(doc.source), github.Slugs(), 1
+    place = partial(_place, doc, up, names)
     for i, t in enumerate(tokens):
         if t.map:
             line = t.map[0] + 1
@@ -76,23 +79,33 @@ def body(doc: Document, up: str = "", names: Collection[str] | None = None) -> s
         for c in t.children or []:
             c.meta["line"] = inner
             if c.type in {"image", "link_open"}:
+                name = "src" if c.type == "image" else "href"
+                c.attrSet(name, place(name, str(c.attrs[name])))
                 c.attrSet("data-line", str(inner))
             inner += c.type in {"softbreak", "hardbreak"} or c.content.count("\n") * (c.type == "html_inline")
-    page = md.renderer.render(tokens, md.options, {})
-    return re.sub(r'(\s(?:src|srcset|href)=)(["\'])([^"\']*)\2', lambda m: _address(doc, up, names, m), page)
+    return md.renderer.render(tokens, md.options, {"place": place})
 
 
-def _address(doc: Document, up: str, names: Collection[str] | None, m: re.Match) -> str:
-    out = []
-    for part in m[3].split(",") if "srcset" in m[1] else [m[3]]:
-        address, _, size = part.strip().partition(" ")
-        if address and not address.startswith("#") and not outside(address):
-            anchor = "#" + address.split("#", 1)[1] if "#" in address else ""
-            name = target(doc, h.unescape(address))
-            there = names is None or "href" in m[1] or name in names
-            address = (up if there else "about:invalid#") + quote(name) + anchor
-        out.append(f"{address} {size}".strip())
-    return f"{m[1]}{m[2]}{', '.join(out)}{m[2]}"
+def _place(doc: Document, up: str, names: Collection[str] | None, attribute: str, value: str) -> str:
+    """Address in the preview: a published file of the repository, or another server. Nothing else of this computer.
+
+    The preview is a file, there `//host/a.png` would be a file too. On GitHub it is `https://host/a.png`.
+    """
+    if attribute == "srcset":
+        places = [(_place(doc, up, names, "src", a), size) for a, size in github.sources(value)]
+        return ", ".join(f"{a} {size}".strip() for a, size in places if a)
+    nowhere = "#" if attribute == "href" else "about:invalid#"  # a click does nothing, a picture stays broken
+    address = github.trimmed(value)
+    if not address or address.startswith("#"):
+        return address
+    if address.startswith("//"):
+        return f"https:{address}"
+    if outside(address):
+        drawn = attribute == "src" and address.startswith("data:")
+        return address if drawn or github.harmless(address) else nowhere + quote(address)
+    name = target(doc, address)
+    there = not _ACTIVE.search(name) if attribute == "href" else names is None or name in names
+    return (up if there else nowhere) + quote(name) + "".join(address.partition("#")[1:])
 
 
 _ELEMENT = re.compile(r'<(\w+)\b[^>]*\bdata-line="(\d+)"[^>]*>')

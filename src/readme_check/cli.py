@@ -16,8 +16,8 @@ from .findings import RULES, Repo
 
 def _widths(text: str) -> list[int]:
     numbers = [int(x) if x.strip().isdecimal() else 0 for x in text.split(",")]
-    if min(numbers) < 200:
-        raise argparse.ArgumentTypeError("pixels are needed, 200 and more: 1280,390")
+    if not 200 <= min(numbers) <= max(numbers) <= 5000:
+        raise argparse.ArgumentTypeError("pixels are needed, from 200 to 5000: 1280,390")
     return numbers
 
 
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         return _run(a)
-    except (ConfigError, browser.NoBrowserError) as e:
+    except (ConfigError, browser.NoBrowserError, OSError) as e:  # also a report that cannot be written
         print(f"readme-check: {e}", file=sys.stderr)
     except Exception:  # exit code 1 says that the README has errors, here the program has one
         traceback.print_exc()

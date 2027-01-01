@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 from .containers import boxes
-from .size import BROKEN, LARGEST
+from .size import BROKEN, FORMATS, LARGEST
 
 FILM = frozenset({".mp4", ".mov", ".m4v", ".webm", ".mkv"})
 _NOBODY = "runner|user|username|you|me|name|tmp|ubuntu|pi|node|git|app|docker|vscode|jovyan|Public|Shared"
@@ -39,7 +39,7 @@ def metadata(path: Path) -> Metadata:
 def _picture(path: Path) -> Metadata:
     out = Metadata()
     try:
-        with Image.open(path) as im:
+        with Image.open(path, formats=FORMATS) as im:
             last = im.format == "PNG" and "exif" not in im.info  # Pillow decodes a PNG to look for EXIF at its end
             exif = Image.Exif() if last and im.width * im.height > LARGEST else im.getexif()
             gps = exif.get_ifd(0x8825)
@@ -55,7 +55,8 @@ def _picture(path: Path) -> Metadata:
             out.people.append(name)
         if "xmp" in name.lower():
             out.position |= "exif:GPSLatitude" in text
-            if re.search(r"<dc:creator>.*?<rdf:li[^>]*>\s*[^<\s]", text, re.S):
+            creator = text.partition("<dc:creator>")[2].partition("</dc:creator>")[0]
+            if re.search(r"<rdf:li[^<>]*>\s*[^<\s]", creator):
                 out.people.append("dc:creator")
         out.home |= bool(HOME.search(text))
     return out

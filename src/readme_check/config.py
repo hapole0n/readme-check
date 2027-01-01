@@ -40,19 +40,24 @@ class Config:
     def load(cls, root: Path) -> Config:
         """Read the settings of a repository, the file of its own wins over `pyproject.toml`."""
         own, project = root / ".readme-check.toml", root / "pyproject.toml"
+        for file in (own, project):
+            if file.is_symlink() and not file.resolve().is_relative_to(root.resolve()):
+                raise ConfigError(f"{file.name} is a link that leaves the repository")
         try:
             if own.is_file():
                 return cls.make(tomllib.loads(own.read_text(encoding="utf-8-sig")), own.name)
             if project.is_file():
-                data = tomllib.loads(project.read_text(encoding="utf-8-sig"))
-                return cls.make(data.get("tool", {}).get("readme-check", {}), project.name)
-        except ValueError as e:  # no TOML, or no UTF-8
+                tool = tomllib.loads(project.read_text(encoding="utf-8-sig")).get("tool", {})
+                return cls.make(tool.get("readme-check", {}) if isinstance(tool, dict) else {}, project.name)
+        except (ValueError, OverflowError, RecursionError) as e:  # no TOML, no UTF-8, a number or a list without end
             raise ConfigError(f"{own.name if own.is_file() else project.name}: {e}") from None
         return cls()
 
     @classmethod
     def make(cls, data: dict[str, Any], where: str) -> Config:
         """Check names and types, `max-picture-mb` and `max_picture_mb` are the same."""
+        if not isinstance(data, dict):
+            raise ConfigError(f"{where}: [tool.readme-check] has to be a table")
         out, known = cls(), {f.name: f for f in fields(cls)}
         for key, value in data.items():
             name = key.replace("-", "_")

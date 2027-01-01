@@ -7,7 +7,7 @@ import re
 from . import rules  # noqa: F401  (fills RULES)
 from .findings import LEVELS, RULES, Finding, Repo
 
-_COMMENT = re.compile(r"<!--\s*readme-check:\s*ignore\s+([\w, -]+?)\s*-->")
+_COMMENT = re.compile(r"<!--\s*readme-check:\s*ignore\s+(\w[\w, -]*)-->")
 
 
 def check(repo: Repo) -> list[Finding]:

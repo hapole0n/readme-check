@@ -78,12 +78,14 @@ def test_extensions():
         '<img srcset="https://example.com/b.png 2x,file:///etc/hostname 1x" src="a.png">',
         '<img srcset="a/ b/,file:///etc/hostname" src="a.png">',
         '<img name="querySelector" src="a.png">',
+        '<table><tr><td background="file:///etc/hostname">a</td></tr></table>',
+        '<table background="../a.png" data-line="7" data-finding="0"><tr><td>a</td></tr></table>',
     ],
 )
 def test_html_of_somebody_else_cannot_do_anything(html):
     page = unescape(github.parser().render(github.clean(html)))
     assert not re.search(r"<[^>]*(\son\w+=|script:|data:text)|<(svg|iframe|form|input|script)", page)
-    assert "file:" not in page and "name=" not in page
+    assert not re.search(r"file:|name=|background|data-", page)
 
 
 def test_addresses_that_stay():
@@ -94,3 +96,11 @@ def test_addresses_that_stay():
         assert github.clean(f'<source srcset="{address}">') == f'<source srcset="{address}">'
     html = '<a href="mailto:tea@example.com">&lt;a&#33; 1 &lt; 2</a> <a href="docs/a.md?b=c:d#e:f" name="g">h</a>'
     assert github.clean(html) == html
+
+
+def test_addresses_of_srcset():
+    assert list(github.sources(" a.png 1x,b.png  2x, https://example.com/w_1,h_2/c.png,")) == [
+        ("a.png", "1x"),
+        ("b.png", "2x"),
+        ("https://example.com/w_1,h_2/c.png", ""),
+    ]

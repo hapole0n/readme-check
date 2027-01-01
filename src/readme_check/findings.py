@@ -14,6 +14,8 @@ from .config import Config
 from .document import Document
 
 LEVELS = ("error", "warning", "hint")
+# The settings in a `.git` of somebody else can make git fetch what is missing, and start a program for that.
+_ONLY_READ = {"GIT_ALLOW_PROTOCOL": "none", "GIT_NO_LAZY_FETCH": "1"}
 
 
 @dataclass(frozen=True)
@@ -70,13 +72,21 @@ class Repo:
         self._others: dict[Path, Document] = {}
 
     def inside(self, path: Path) -> bool:
-        """Say if this is a file of the repository. A link may lead out of it, what lies there is never opened."""
+        """Say if this is a file of the repository. A link may lead out of it or to a file that is not in git.
+
+        What lies there is never opened.
+        """
         if not os.path.isfile(path):  # False, and no error, for a name that is too long
             return False
         folder = path.parent
         if folder not in self._inside:
             self._inside[folder] = folder.resolve().is_relative_to(self.root)
-        return self._inside[folder] and (not os.path.islink(path) or path.resolve().is_relative_to(self.root))
+        if not self._inside[folder] or not os.path.islink(path):
+            return self._inside[folder]
+        end = path.resolve()
+        return end.is_relative_to(self.root) and (
+            self.tracked is None or end.relative_to(self.root).as_posix() in self.tracked
+        )
 
     @cached_property
     def tracked(self) -> frozenset[str] | None:
@@ -86,6 +96,7 @@ class Repo:
                 ["git", "-c", "core.fsmonitor=false", "-C", str(self.root), "ls-files", "-z"],
                 capture_output=True,
                 check=True,
+                env=os.environ | _ONLY_READ,
             )
         except (OSError, subprocess.CalledProcessError):
             return None

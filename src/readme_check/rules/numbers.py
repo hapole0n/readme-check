@@ -44,7 +44,7 @@ def _results(repo: Repo) -> dict[str, float] | None:
         return None
     try:
         return dict(flatten(json.loads(path.read_text(encoding="utf-8-sig"))))
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
 
 

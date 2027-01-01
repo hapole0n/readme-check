@@ -1,11 +1,14 @@
 """The program as a user starts it."""
 
 import json
+import os
 import re
 import subprocess
 import sys
 import threading
+from html import unescape
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 import pytest
 from conftest import found, picture
@@ -101,6 +104,62 @@ def test_a_fault_of_the_program_is_no_error_in_the_readme(make, monkeypatch, cap
     assert "ZeroDivisionError" in (err := capsys.readouterr().err) and "a fault of the program" in err
 
 
+def test_odd_settings_and_results(make, tmp_path, capsys):
+    root = make({"README.md": "**87** cups", "results.json": "[" * 100_000}).root
+    assert main([str(root)]) == 0
+    for name, text, message in (
+        ("pyproject.toml", "[tool]\nreadme-check = 1", "has to be a table"),
+        ("pyproject.toml", "max = " + "[" * 100_000, "recursion"),
+        (".readme-check.toml", "max-picture-mb = 1" + "0" * 400, "too large"),
+    ):
+        (root / name).write_text(text)
+        assert main([str(root)]) == 2
+        err = capsys.readouterr().err
+        assert message in err and "Traceback" not in err
+    (tmp_path / "other.toml").write_text("secret = 1")
+    (root / ".readme-check.toml").unlink()
+    (root / ".readme-check.toml").symlink_to("../other.toml")
+    assert main([str(root)]) == 2
+    assert "leaves the repository" in (err := capsys.readouterr().err) and "secret" not in err
+
+
+def test_a_report_that_cannot_be_written(make, capsys):
+    root = make({"README.md": "x"}).root
+    assert main([str(root), "--html", str(root)]) == 2
+    assert "Traceback" not in capsys.readouterr().err
+
+
+def test_no_control_characters_in_the_terminal(make, capsys):
+    main([str(make({"README.md": "# Tea\n\n### \x1b[2J\x07Green"}).root)])
+    assert "Green" in (out := capsys.readouterr().out) and "\x1b" not in out and "\x07" not in out
+
+
+def test_settings_of_a_foreign_git_folder_start_nothing(make, tmp_path):
+    repo, ran = make({"README.md": "x", "docs/a/b.md": "x"}), tmp_path / "ran"
+
+    def git(*a: str) -> str:
+        who = ["-c", "user.name=a", "-c", "user.email=a@example.com"]
+        return subprocess.run(["git", "-C", repo.root, *who, *a], check=True, capture_output=True, text=True).stdout
+
+    git("commit", "-qm", "x")
+    git("sparse-checkout", "set", "--cone", "--sparse-index")
+    tree = git("rev-parse", "HEAD:docs").strip()
+    (repo.root / ".git" / "objects" / tree[:2] / tree[2:]).unlink()  # git fetches it, with the program in `url`
+    with (repo.root / ".git" / "config").open("a") as f:
+        f.write(f'[core]\nrepositoryformatversion = 1\nfsmonitor = touch {ran}\n[protocol "ext"]\nallow = always\n')
+        f.write(f'[extensions]\npartialClone = o\n[remote "o"]\npromisor = true\nurl = ext::touch {ran}\n')
+    assert main([str(repo.root)]) == 0
+    assert not ran.exists()
+
+
+def test_the_action_starts_nothing_of_the_repository(tmp_path):
+    action = (Path(__file__).parent.parent / "action.yml").read_text(encoding="utf-8")
+    first = next(row.strip() for row in action.splitlines() if row.strip().startswith("python3"))
+    (tmp_path / "venv.py").write_text("open('ran', 'w')")
+    subprocess.run(["bash", "-c", first], cwd=tmp_path, env={**os.environ, "RUNNER_TEMP": str(tmp_path)}, check=True)
+    assert not (tmp_path / "ran").exists() and (tmp_path / "readme-check" / "bin" / "activate").exists()
+
+
 def test_files_from_windows(make, tmp_path, capsys):
     (tmp_path / "words.txt").write_text("\ufeffearl grey\n")  # Notepad begins a file with a byte order mark
     root = make({"README.md": "\ufeff# Tea\n\nEarl Grey", ".readme-check.toml": "\ufeffcolumn = 700"}).root
@@ -164,6 +223,30 @@ def test_page_shows_only_published_pictures():
         "https://example.com/d.png",
         "../../e.png",
     ]
+
+
+@pytest.mark.parametrize(
+    ("text", "address"),
+    [
+        ("![a](it's.png)", "../it%27s.png"),
+        ('<img src="my cup.png">', "../my%20cup.png"),
+        ("![a](/secret.png#')", "about:invalid#secret.png#'"),
+        ("![a](//localhost/secret.png)", "https://localhost/secret.png"),
+        ("![a](///secret.png)", "https:///secret.png"),
+        ('<img src="/&#9;/[secret.png">', "https://[secret.png"),  # Python cannot read this address
+        ('<img src="\n my cup.png ">', "../my%20cup.png"),
+        ('<img srcset="\x01 /secret.png, it\'s.png 2x">', "../it%27s.png 2x"),
+        ("[a](page.html#b)", "#page.html#b"),  # a browser would run the scripts of this page
+        ("[a](phone:1)", "#phone%3A1"),
+    ],
+)
+def test_addresses_in_the_preview(text, address):
+    html = page.body(Document(text), "../", {"it's.png", "my cup.png"})
+    assert unescape(re.search(r' (?:src|srcset|href)="([^"]*)"', html)[1]) == address
+
+
+def test_text_that_looks_like_an_address_stays():
+    assert "a src='b.png' c" in page.body(Document("a src='b.png' c"), "../", set())
 
 
 def test_rules_are_listed(capsys):

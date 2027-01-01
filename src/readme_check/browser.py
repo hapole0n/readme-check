@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from .findings import Finding, Repo
 
 HELP = "pictures need a browser: pip install 'readme-check[pictures]' && playwright install chromium"
 TALLEST = 12_000  # Chromium cuts pictures that are higher than 16384 pixels
+PATIENCE = 10  # seconds for the pictures on other servers
 
 _MEASURE = """() => ({
   tables: [...document.querySelectorAll(".markdown-body table")].map(t => [
@@ -27,11 +29,11 @@ class NoBrowserError(Exception):
 def pictures(repo: Repo, folder: Path, widths: list[int], themes: list[str]) -> tuple[list[Path], list[Finding]]:
     """Photograph every README. Gives the files and what only a browser can measure on the narrowest page."""
     try:
-        from playwright.sync_api import Error, sync_playwright
+        from playwright.sync_api import Error, TimeoutError, sync_playwright
     except ImportError:
         raise NoBrowserError(HELP) from None
     folder.mkdir(parents=True, exist_ok=True)
-    files, found = [], []
+    files, found, silent = [], [], set()
     with sync_playwright() as p, tempfile.TemporaryDirectory() as temp:
         try:
             browser = p.chromium.launch()
@@ -45,7 +47,10 @@ def pictures(repo: Repo, folder: Path, widths: list[int], themes: list[str]) -> 
                     html = page.whole(doc, theme, width, up, repo.config.column, repo.names)
                     source.write_text(html, encoding="utf-8")
                     tab = browser.new_page(viewport={"width": width, "height": 900}, color_scheme=theme)
-                    tab.goto(source.as_uri(), wait_until="load")
+                    try:
+                        tab.goto(source.as_uri(), wait_until="load", timeout=1000 * PATIENCE)
+                    except TimeoutError:  # the page is there, a server with a picture does not answer
+                        silent.add(doc.name)
                     facts = tab.evaluate(_MEASURE)
                     if theme == themes[0] and width == min(widths):
                         found += _judge(doc.name, facts, width)
@@ -58,6 +63,8 @@ def pictures(repo: Repo, folder: Path, widths: list[int], themes: list[str]) -> 
                         files.append(out)
                     tab.close()
         browser.close()
+    for name in sorted(silent):
+        print(f"{name}: a picture from another server did not come in {PATIENCE} seconds", file=sys.stderr)
     return files, found
 
 

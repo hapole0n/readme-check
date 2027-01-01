@@ -181,7 +181,8 @@ tables, and some of them are also in these repositories.
 
 - The preview was not compared with a photograph of github.com. The style is that of
   [github-markdown-css](https://github.com/sindresorhus/github-markdown-css), the widths of 838, 948 and 358 pixels are assumed.
-- Diagrams, maps and formulas are shown as a box or as text, code has no colours, `:rocket:` stays a word.
+- Diagrams, maps and formulas are shown as a box or as text, code has no colours, `:rocket:` stays a word. A link to an HTML or SVG
+  file does nothing in the report, because a browser would run the scripts in that file.
 - Links to headings with capital letters are only a hint. Whether GitHub forgives them was not tested.
 - Letters that touch each other, handwriting and text that runs upwards are not found in pictures. Above 40 million pixels the
   program does not look for letters.
@@ -198,7 +199,7 @@ Ideas for later: a hook for pre-commit, contrast of text in pictures, colours in
 src/readme_check/   document (reads a README), github (parser, anchors), rules/, media/ (pictures, films, letters),
                     page (preview), report, browser, online, cli
 examples/           one README with ten mistakes, and the same one repaired
-tests/              158 tests: a small repository for every mistake, and the same one without it
+tests/              184 tests: a small repository for every mistake, and the same one without it
 tools/              the measurements and the films of this page
 ```
 

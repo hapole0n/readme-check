@@ -184,7 +184,8 @@ na 291 tabelach, a niektóre z nich są też w tych repozytoriach.
 
 - Podgląd nie został porównany ze zdjęciem strony github.com. Styl pochodzi z
   [github-markdown-css](https://github.com/sindresorhus/github-markdown-css), a szerokości 838, 948 i 358 pikseli są założone.
-- Diagramy, mapy i wzory są pokazane jako ramka albo jako tekst, kod nie ma kolorów, a `:rocket:` zostaje słowem.
+- Diagramy, mapy i wzory są pokazane jako ramka albo jako tekst, kod nie ma kolorów, a `:rocket:` zostaje słowem. Link do pliku
+  HTML albo SVG w raporcie nic nie otwiera, bo przeglądarka uruchomiłaby skrypty z tego pliku.
 - Link do nagłówka napisany wielkimi literami daje tylko wskazówkę. Nie sprawdziłem, czy GitHub takie linki wybacza.
 - Litery, które się stykają, pismo odręczne i tekst biegnący pionowo nie są znajdowane na obrazkach. Powyżej 40 milionów pikseli
   program nie szuka liter.
@@ -202,7 +203,7 @@ Pomysły na później: hook dla pre-commit, kontrast tekstu na obrazkach, kolory
 src/readme_check/   document (reads a README), github (parser, anchors), rules/, media/ (pictures, films, letters),
                     page (preview), report, browser, online, cli
 examples/           one README with ten mistakes, and the same one repaired
-tests/              158 tests: a small repository for every mistake, and the same one without it
+tests/              184 tests: a small repository for every mistake, and the same one without it
 tools/              the measurements and the films of this page
 ```
 

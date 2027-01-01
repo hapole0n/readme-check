@@ -29,6 +29,10 @@ PRIVATE = {
     "home-folder": "contains the path of a home folder",
 }
 SPONSOR, BOT = "a sponsor", "made by a bot for the list of contributors, leads nowhere"
+# Addresses with an account in them: pictures that somebody uploaded, pages of an account, badges of OWNER/NAME
+_UPLOADED = re.compile(r"((?:avatars\d*\.githubusercontent\.com/u|user-images\.githubusercontent\.com)/)\S+")
+_PAGE = re.compile(r"(//)([\w-]+)(?=\.github\.io/)")
+_BADGE = re.compile(r"(shields\.io/(?:github/[\w-]+|(?:codecov/c|coveralls)/github|travis)/)([\w-]+)(?=/)")
 # #KIND-NAME, the links of the bot all-contributors
 _CONTRIBUTOR = re.compile(
     r"#(a11y|audio|blog|bug|business|code|content|data|design|doc|eventOrganizing|example|financial|fundingFinding|ideas|infra"
@@ -56,13 +60,20 @@ def withhold(table: Path) -> None:
 
     The rows without a place go to the end.
     """
+    lists = (ROOT / "tools" / name for name in ("repositories.txt", "repositories_first.txt"))
+    owners = {x.split("/")[0].lower() for names in lists for x in names.read_text(encoding="utf-8").split()}
+
+    def account(m: re.Match) -> str:
+        return m[0] if m[2].lower() in owners else f"{m[1]}NAME"
+
     rows = sorted(read_list(table), key=lambda r: r["rule"] in PRIVATE)
     for r in rows:
         if r["rule"] in PRIVATE:
             r.update(repository="(withheld)", commit="", file="", line="", message=PRIVATE[r["rule"]])
         if r["rule"] == "dead-anchor":
             r["message"] = _CONTRIBUTOR.sub(r"#\1-NAME", r["message"])
-        r["message"] = re.sub(r"(avatars\d*\.githubusercontent\.com/u/)\S+", r"\1...", r["message"])
+        r["message"] = _UPLOADED.sub(r"\1...", r["message"])
+        r["message"] = _BADGE.sub(account, _PAGE.sub(account, r["message"]))
     with table.open("w", encoding="utf-8", newline="") as f:
         out = csv.DictWriter(f, COLUMNS, lineterminator="\n")
         out.writeheader()
