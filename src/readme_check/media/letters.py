@@ -19,6 +19,7 @@ Box = tuple[int, int, int, int]  # left, top, right, bottom
 X_HEIGHT = 0.52  # small letters of common fonts are about half as high as the size of the font
 DIGIT = X_HEIGHT / 0.72  # digits are higher, about 0.72 of it
 WIDEST = 1700  # larger pictures are made smaller first
+LARGEST = 40_000_000  # pixels. Above that decoding takes a gigabyte of memory and more
 LOWEST, HIGHEST = 4, 60  # letters outside of this height are not looked at
 CLEAR = [0] * 40 + [255] * 216  # a difference of 40 levels out of 255 is a shape
 LAST_FRAME = 60  # an animation is judged by its first frame or, if there is no text, by one in the middle
@@ -30,9 +31,12 @@ def font_sizes(path: Path, width: float) -> list[float]:
     if path.suffix.lower() == ".svg":  # the sizes are written in the file, transformations are not followed
         info, source = measure(path), path.read_text(encoding="utf-8", errors="replace")
         sizes = re.findall(r"font-size\s*[:=]\s*[\"']?([\d.]+)(?:px)?\s*[;\"'}]", source)
-        return [float(x) * width / info.width for x in sizes] if info and info.width else []
+        sizes = [float(x) for x in sizes if x.count(".") < 2 and x != "."]
+        return [x * width / info.width for x in sizes] if info and info.width else []
     try:
         with Image.open(path) as im:
+            if im.width * im.height > LARGEST:
+                return []
             heights = _heights(im)
             frames = getattr(im, "n_frames", 1)
             if frames > 1 and len(heights) < ENOUGH:

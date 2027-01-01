@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import struct
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,7 +11,9 @@ from PIL import Image
 
 from .containers import Clock, clock
 
-BROKEN = (OSError, ValueError, SyntaxError, EOFError, Image.DecompressionBombError)  # what Pillow says about bad files
+# What Pillow and the sizes in an SVG say about bad files.
+BROKEN = (ArithmeticError, EOFError, LookupError, OSError, RuntimeError, SyntaxError, ValueError, struct.error)
+BROKEN += (Image.DecompressionBombError,)
 
 
 @dataclass
@@ -25,9 +28,9 @@ class Picture:
 
 def measure(path: Path) -> Picture | None:
     """Size and duration, None when the file cannot be read as a picture."""
-    if path.suffix.lower() == ".svg":
-        return _svg(path.read_text(encoding="utf-8", errors="replace"))
     try:
+        if path.suffix.lower() == ".svg":
+            return _svg(path.read_text(encoding="utf-8", errors="replace"))
         with Image.open(path) as im:
             turned = path.suffix.lower() in {".jpg", ".jpeg"} and im.getexif().get(0x0112, 1) >= 5
             out = Picture(*(im.size[::-1] if turned else im.size), clock=clock(path))

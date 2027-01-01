@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from html import escape
+from html.parser import HTMLParser
 
 from markdown_it import MarkdownIt
 from mdit_py_plugins.gfm import gfm_plugin
@@ -22,8 +24,8 @@ PLACES = frozenset({"a", "img", "table", "p", "div", "td", "li", "summary", "h1"
 
 _WORD = frozenset("Lu Ll Lt Lm Lo Mn Mc Me Nd Nl Pc".split())
 
-_TAG = re.compile(r"<(/?)([a-zA-Z][\w:-]*)((?:\s+[^<>]*)?)(/?)>", re.S)
-_ATTRIBUTE = re.compile(r"\s+([a-zA-Z_:][\w:.-]*)(?:\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?", re.S)
+_ATTRIBUTE = re.compile(r"[a-z_:][\w:.-]*")
+ADDRESSES = frozenset({"href", "src", "srcset", "cite", "longdesc"})
 
 
 def parser() -> MarkdownIt:
@@ -57,25 +59,57 @@ class Slugs:
         return name
 
 
+class _Cleaner(HTMLParser):
+    """Writes raw HTML again, only with what GitHub lets through. Nothing is copied as it stands."""
+
+    def __init__(self, line: int | None) -> None:
+        super().__init__(convert_charrefs=False)
+        self.start, self.out, self.hidden = line, [], ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if self.hidden or tag in SWALLOWED:
+            self.hidden = self.hidden or tag
+        elif tag in ALLOWED:
+            kept = [(k, v or "") for k, v in attrs if _ATTRIBUTE.fullmatch(k) and not k.startswith("on")]
+            kept = [(k, v) for k, v in kept if k not in DROPPED_ATTRIBUTES and (k not in ADDRESSES or _harmless(v))]
+            if self.start is not None and tag in PLACES:
+                kept.append(("data-line", str(self.start + self.getpos()[0] - 1)))
+            inside = "".join(f' {k}="{escape(v)}"' for k, v in kept)
+            self.out.append(f"<{tag}{inside}>")
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        self.hidden = "" if self.hidden == tag else self.hidden
+
+    def handle_endtag(self, tag: str) -> None:
+        if self.hidden:
+            self.hidden = "" if tag == self.hidden else self.hidden
+        elif tag in ALLOWED:
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        if not self.hidden:
+            self.out.append(escape(data, quote=False))
+
+    def handle_entityref(self, name: str) -> None:
+        self.handle_data("") if self.hidden else self.out.append(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self.handle_data("") if self.hidden else self.out.append(f"&#{name};")
+
+    def handle_comment(self, data: str) -> None:
+        self.out.append("\n" * data.count("\n"))
+
+
+def _harmless(address: str) -> bool:
+    """Say if an address has no scheme or http, https, mailto. Browsers skip control characters."""
+    scheme = re.match(r"([^/?#]*?):", re.sub(r"[\x00-\x20]", "", address))
+    return not scheme or scheme[1].lower() in {"http", "https", "mailto"}
+
+
 def clean(html: str, line: int | None = None) -> str:
     """Raw HTML as GitHub lets it through. With `line`, links and pictures get `data-line`, for the marks."""
-    for name in SWALLOWED:
-        html = re.sub(rf"<{name}\b[^>]*>.*?</{name}\s*>", "", html, flags=re.S | re.I)
-    html = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), html, flags=re.S)
-
-    def tag(m: re.Match) -> str:
-        name = m[2].lower()
-        if name not in ALLOWED:
-            return ""
-        if m[1]:
-            return f"</{name}>"
-        kept = [
-            m2[0]
-            for m2 in _ATTRIBUTE.finditer(m[3])
-            if m2[1].lower() not in DROPPED_ATTRIBUTES and not m2[1].lower().startswith("on")
-        ]
-        if line is not None and name in PLACES:
-            kept.append(f' data-line="{line + html.count(chr(10), 0, m.start())}"')
-        return f"<{name}{''.join(kept)}>"
-
-    return _TAG.sub(tag, html)
+    cleaner = _Cleaner(line)
+    cleaner.feed(html)
+    cleaner.close()
+    return "".join(cleaner.out)

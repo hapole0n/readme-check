@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import html as h
 import json
+from base64 import b64encode
 from collections import Counter
 from pathlib import Path
 
@@ -113,8 +115,10 @@ def as_html(repo: Repo, found: list[Finding], out: Path) -> str:
             f'<button class="{f.level}">{h.escape(f.file)}: {h.escape(f.message)}<br><small>{f.rule}</small></button>'
             for f in others
         ]
+    script = f"'sha256-{b64encode(hashlib.sha256(_SCRIPT.encode()).digest()).decode()}'"
     return (
-        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        f'<!doctype html><html lang="en"><meta charset="utf-8">{page.POLICY.format(script)}'
+        '<meta name="viewport" content="width=device-width">'
         f"<title>README check</title><style>{page.styles('light')}{page.BOX}{_LOOK}</style>"
         f"<nav><h1>README check</h1><small>{summary(found)}</small>{''.join(nav)}</nav>"
         f"<main>{''.join(main)}</main><script>{_SCRIPT}</script></html>"

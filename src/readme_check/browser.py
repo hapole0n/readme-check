@@ -35,8 +35,8 @@ def pictures(repo: Repo, folder: Path, widths: list[int], themes: list[str]) -> 
     with sync_playwright() as p, tempfile.TemporaryDirectory() as temp:
         try:
             browser = p.chromium.launch()
-        except Error:
-            raise NoBrowserError(HELP) from None
+        except Error as e:
+            raise NoBrowserError(f"{HELP} ({str(e).strip().splitlines()[0]})") from None
         for doc in repo.documents:
             for theme in themes:
                 for width in widths:

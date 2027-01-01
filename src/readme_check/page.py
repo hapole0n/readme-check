@@ -23,6 +23,11 @@ body { margin: 0; background: var(--rc-page); }
 .rc-diagram { border: 1px dashed #888; border-radius: 6px; padding: 24px; text-align: center; opacity: .75; }
 .markdown-body .markdown-alert-title { text-transform: capitalize; }
 """
+# A page made from a README of somebody else runs no script, opens no frame and sends no form, whatever is in it.
+POLICY = (
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src * data: file:; '
+    "media-src * file:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; script-src {}\">"
+)
 COLOURS = {"light": "#ffffff", "dark": "#0d1117"}
 
 
@@ -115,8 +120,9 @@ def mark(page: str, found: list[Finding]) -> str:
 
 def whole(doc: Document, theme: str, width: int, up: str = "", wide: int = 838) -> str:
     """Give a complete HTML page for one README, one theme and one width of the window."""
+    policy = POLICY.format("'none'")
     return (
-        f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{h.escape(doc.name)}</title>'
+        f'<!doctype html><html lang="en"><meta charset="utf-8">{policy}<title>{h.escape(doc.name)}</title>'
         f"<style>{styles(theme)}{BOX.replace('var(--rc-page)', COLOURS[theme])}</style>"
         f'<div class="rc-page" style="width:{column(width, wide)}px;max-width:100%">'
         f'<article class="markdown-body">{body(doc, up)}</article></div></html>'

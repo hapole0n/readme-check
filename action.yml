@@ -27,5 +27,5 @@ runs:
         . "$RUNNER_TEMP/readme-check/bin/activate"
         pip install --quiet "$GITHUB_ACTION_PATH${PICTURES:+[pictures]}"
         if [ -n "$PICTURES" ]; then playwright install --with-deps chromium; fi
-        read -ra more <<< "$MORE"
+        read -rd "" -a more <<< "$MORE" || true
         readme-check "$WHERE" --format github ${PICTURES:+--pictures "$PICTURES"} "${more[@]}"

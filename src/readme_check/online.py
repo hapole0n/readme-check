@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -19,7 +20,7 @@ def answer(url: str, seconds: float = 10) -> int | None:
                 return r.status
         except urllib.error.HTTPError as e:
             code = e.code
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             return None
     return code
 

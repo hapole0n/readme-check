@@ -435,3 +435,29 @@ def test_readme_that_is_a_link_to_another_file(make):
     assert found(Repo(repo.root, repo.config)) == []
     assert main([str(repo.root / "README.md")]) == 0
     assert main([str(repo.root / "packages/tea/README.md")]) == 1
+
+
+def test_picture_that_cannot_be_opened(make):
+    text = "![a](a.png)\n![b](b.svg)\n![c](c.png)\n![d](d.png)"
+    lfs = "version https://git-lfs.github.com/spec/v1\noid sha256:0\nsize 9\n"
+    files = {
+        "a.png": "<html>404</html>",
+        "b.svg": '<svg width="9" viewBox="0 0 0 0"/>',
+        "c.png": lfs,
+        "d.png": picture(),
+    }
+    assert found(make({"README.md": text, **files})) == [
+        ("missing-picture", "README.md", 1, "a.png cannot be opened as a picture"),
+        ("missing-picture", "README.md", 2, "b.svg cannot be opened as a picture"),
+    ]
+
+
+def test_nothing_outside_of_the_repository_is_opened(make):
+    repo = make({"README.md": "![a](../big.png)", "../big.png": noise(3000)}, untracked=("../big.png",))
+    assert [m for _, _, _, m in found(repo)] == ["../big.png leaves the repository"]
+    (repo.root / "README.pl.md").symlink_to("../big.png")
+    assert [d.name for d in Repo(repo.root, repo.config).documents] == ["README.md"]
+
+
+def test_byte_order_mark_is_no_text(make):
+    assert found(make({"README.md": "\ufeff# Tea\n\n[a](#tea)"})) == []

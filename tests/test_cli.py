@@ -128,7 +128,7 @@ def test_marks_choose_the_right_element(make):
 def test_page_keeps_links_in_order():
     doc = Document("[a](../b.md#c) ![d](/e.png) [f](#g)\n\n<img srcset='h.png 2x' src='i.png'>", "docs/README.md")
     html = page.body(doc, "../")
-    for part in ('href="../b.md#c"', 'src="../e.png"', 'href="#g"', "srcset='../docs/h.png 2x'", "src='../docs/i.png'"):
+    for part in ('href="../b.md#c"', 'src="../e.png"', 'href="#g"', 'srcset="../docs/h.png 2x"', 'src="../docs/i.png"'):
         assert part in html
 
 

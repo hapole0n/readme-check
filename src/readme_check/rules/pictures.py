@@ -20,8 +20,9 @@ def local(repo: Repo) -> Iterator[tuple[Document, Image, str, Path, int]]:
         for image in doc.images:
             for address, line in [(image.src, image.line), *((s[0], s[1]) for s in image.sources)]:
                 if address and not outside(address):
-                    path = repo.root / target(doc, address)
-                    if path.is_file():
+                    name = target(doc, address)
+                    path = repo.root / name
+                    if path.is_file() and path.resolve().is_relative_to(repo.root):
                         yield doc, image, unquote(address), path, line
 
 
@@ -42,7 +43,7 @@ def shown(image: Image, width: float, column: int) -> float:
     return min(float(wish) if wish.isdigit() else width, column)
 
 
-@rule("missing-picture", "error", "a picture that is not in the repository")
+@rule("missing-picture", "error", "a picture that is not in the repository or cannot be opened")
 def missing_picture(repo: Repo) -> Found:
     for doc in repo.documents:
         for image in doc.images:
@@ -51,8 +52,17 @@ def missing_picture(repo: Repo) -> Found:
             for address, line in [(image.src, image.line), *((s[0], s[1]) for s in image.sources)]:
                 if address and not outside(address):
                     why = problem(repo, doc, address)
+                    path = repo.root / target(doc, address)
                     if why:
                         yield doc.name, line, why
+                    elif path.is_file() and path.suffix.lower() in media.RASTER | {".svg"} and _damaged(repo, path):
+                        yield doc.name, line, f"{unquote(address)} cannot be opened as a picture"
+
+
+def _damaged(repo: Repo, path: Path) -> bool:
+    with path.open("rb") as f:
+        waits = f.read(40).startswith(b"version https://git-lfs")  # a picture in Git LFS that was not fetched
+    return not waits and repo.picture(path) is None
 
 
 @rule("film-as-picture", "error", "a film written like a picture, GitHub shows a broken picture")

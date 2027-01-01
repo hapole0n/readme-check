@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import posixpath
 import re
 from collections.abc import Iterator
@@ -47,7 +48,7 @@ def problem(repo: Repo, doc: Document, address: str) -> str | None:
     same = next((f for f in [*repo.files, *repo.folders] if f.lower() == path.lower()), None)
     if same:
         return f"{address} differs from {same} in upper and lower case, GitHub makes a difference"
-    if (repo.root / path).exists():
+    if os.path.exists(repo.root / path):
         return f"{address} exists on this computer, but is not in git"
     near = _near(path, repo.files)
     return f"{address} does not exist" + (f", did you mean {near}?" if near else "")

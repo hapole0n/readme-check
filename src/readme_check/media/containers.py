@@ -45,7 +45,7 @@ def clock(path: Path) -> Clock | None:
         f.seek(0)
         try:
             out = reader(f, path.stat().st_size)
-        except (struct.error, IndexError):
+        except (struct.error, IndexError, RecursionError):
             return None
     return out if out and out.frames > 1 else None
 

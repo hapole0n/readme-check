@@ -46,7 +46,7 @@ class Config:
             if project.is_file():
                 data = tomllib.loads(project.read_text(encoding="utf-8"))
                 return cls.make(data.get("tool", {}).get("readme-check", {}), project.name)
-        except tomllib.TOMLDecodeError as e:
+        except ValueError as e:  # no TOML, or no UTF-8
             raise ConfigError(f"{own.name if own.is_file() else project.name}: {e}") from None
         return cls()
 

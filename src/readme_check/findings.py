@@ -60,7 +60,7 @@ class Repo:
         self.root, self.config = root.resolve(), config
         files = config.readmes(self.root) if files is None else files
         # The folder is resolved, the file is not: a README that is a symbolic link belongs to the place of the link.
-        places = sorted({p.parent.resolve() / p.name for p in files})
+        places = sorted({p.parent.resolve() / p.name for p in files if p.resolve().is_relative_to(self.root)})
         self.documents = [Document.open(p, self.root) for p in places]
         self.documents.sort(key=lambda d: (len(d.name), d.name))
         self._pictures: dict[Path, media.Picture | None] = {}
@@ -71,7 +71,11 @@ class Repo:
     def tracked(self) -> frozenset[str] | None:
         """Files that git knows, None outside of a git repository."""
         try:
-            r = subprocess.run(["git", "-C", str(self.root), "ls-files", "-z"], capture_output=True, check=True)
+            r = subprocess.run(
+                ["git", "-c", "core.fsmonitor=false", "-C", str(self.root), "ls-files", "-z"],
+                capture_output=True,
+                check=True,
+            )
         except (OSError, subprocess.CalledProcessError):
             return None
         return frozenset(r.stdout.decode("utf-8", "replace").split("\0")) - {""} or None

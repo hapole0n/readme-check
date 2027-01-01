@@ -98,7 +98,7 @@ class Document:
     @classmethod
     def open(cls, path: Path, root: Path) -> Document:
         """Read a file, its name is given from the root of the repository."""
-        return cls(path.read_text(encoding="utf-8", errors="replace"), path.relative_to(root).as_posix(), path)
+        return cls(path.read_text(encoding="utf-8-sig", errors="replace"), path.relative_to(root).as_posix(), path)
 
 
 class _Html(HTMLParser):

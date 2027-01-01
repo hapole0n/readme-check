@@ -1,5 +1,6 @@
 """Pictures of the page. Left out when Playwright or its Chromium is not installed."""
 
+import os
 from io import BytesIO
 
 import pytest
@@ -40,6 +41,8 @@ def shots(make, tmp_path):
     try:
         return repo, *browser.pictures(repo, tmp_path / "out", [1280, 390], ["light", "dark"])
     except browser.NoBrowserError as e:
+        if "CI" in os.environ:  # a browser that does not start must not look like a passed test
+            raise
         pytest.skip(str(e))
 
 

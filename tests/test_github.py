@@ -1,5 +1,8 @@
 """Anchors and HTML, with examples from the documentation of GitHub and from its published libraries."""
 
+import re
+from html import unescape
+
 import pytest
 
 from readme_check import github
@@ -57,3 +60,23 @@ def test_extensions():
     html = github.parser().render("~~a~~ www.example.com\n\n- [x] b\n\n> [!NOTE]\n> c\n\n|a|\n|-|\n|b|\n")
     for part in ("<s>a</s>", 'href="http://www.example.com"', 'type="checkbox"', "markdown-alert-note", "<table"):
         assert part in html
+
+
+@pytest.mark.parametrize(
+    "html",
+    [
+        '<img alt="<" src="a.png" onerror="bad()">',
+        '<div>\n<img/src="a.png" onerror="bad()">\n</div>',
+        '<div>\n<svg/onload="bad()"></svg>\n</div>',
+        '<div>\n<iframe/src="file:///etc/hostname">\n</div>',
+        '<div>\n<form/action="http://127.0.0.1/"><input/name="bad"></form>\n</div>',
+        "<scr<script></script>ipt/x>bad()</script >",
+        '<a href="javascript:bad()">a</a>',
+        '<a href=" java&#115;cript:bad()">a</a>',
+        '<a href="data:text/html,bad">a</a>',
+    ],
+)
+def test_html_of_somebody_else_cannot_do_anything(html):
+    page = unescape(github.parser().render(github.clean(html)))
+    assert not re.search(r"<[^>]*(\son\w+=|script:|data:text)|<(svg|iframe|form|input|script)", page)
+    assert "file:" not in page
