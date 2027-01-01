@@ -377,7 +377,8 @@ def test_decoration_needs_no_description(make):
 
 
 def test_home_folders_of_nobody(make):
-    text = "/home/user/tea /Users/runner/tea https://example.com/home/anna C:\\Users\\Public\\tea `/home/<you>/tea`"
+    windows = "C:\\Us" + "ers\\Public\\tea"  # in two pieces like HOME above
+    text = f"/home/user/tea /Users/runner/tea https://example.com/home/anna {windows} `/home/<you>/tea`"
     assert found(make({"README.md": text})) == []
     assert [line for _, _, line, _ in found(make({"README.md": f"a\n`{HOME}/x`\nfile://{HOME}"}))] == [2, 3]
 
