@@ -1,0 +1,331 @@
+repository,commit,file,line,level,rule,message,right,remark
+chalk/chalk,96a79b9fd859,readme.md,16,warning,no-alt,media/screenshot.png has no alt text,yes,
+chalk/chalk,96a79b9fd859,readme.md,16,hint,wide-picture,"media/screenshot.png is 2864 px wide and shown at 838, 1676 are enough (241 kB now)",yes,
+rollup/rollup,ac5581e14b14,README.md,2,warning,no-alt,https://rollupjs.org/rollup-logo.svg has no alt text,yes,
+rollup/rollup,ac5581e14b14,README.md,115,warning,no-alt,https://opencollective.com/rollup/contributors.svg?width=890 has no alt text,yes,
+rollup/rollup,ac5581e14b14,README.md,121,warning,no-alt,https://opencollective.com/rollup/backers.svg?width=890 has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/0/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/1/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/2/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/3/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/4/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/5/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/6/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/7/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/8/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/9/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/10/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/11/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/12/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/13/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/14/avatar.svg has no alt text,yes,a sponsor
+vuejs/core,2f58b1377667,README.md,52,warning,no-alt,https://opencollective.com/vuejs/contributors.svg?width=890&limit=500 has no alt text,yes,
+reduxjs/redux,82edd722b273,README.md,1,warning,dropped-html,GitHub removes style= in <img>,yes,
+postcss/autoprefixer,9aabf44f0428,README.md,3,warning,no-alt,https://postcss.github.io/autoprefixer/logo.svg has no alt text,yes,
+postcss/autoprefixer,9aabf44f0428,README.md,601,error,dead-link,(https://reactjs.org/docs/create-a-new-react-app.html#create-react-app) does not exist,yes,
+gulpjs/gulp,61f22dc11bb1,README.md,3,warning,no-alt,https://raw.githubusercontent.com/gulpjs/artwork/master/gulp-2x.png has no alt text,yes,
+webpack/css-loader,be04ec290ee5,README.md,2,warning,no-alt,https://cdn.worldvectorlogo.com/logos/css-3.svg has no alt text,yes,
+webpack/css-loader,be04ec290ee5,README.md,5,warning,no-alt,https://webpack.js.org/assets/icon-square-big.svg has no alt text,yes,
+webpack/css-loader,be04ec290ee5,README.md,1246,hint,anchor-case,#exportLocalsConvention is called #exportlocalsconvention,yes,
+webpack/webpack-cli,569ec6f5cba9,README.md,3,warning,no-alt,https://webpack.js.org/assets/icon-square-big.svg has no alt text,yes,
+webpack/webpack-cli,569ec6f5cba9,README.md,150,error,dead-link,./CODE_OF_CONDUCT.md does not exist,yes,
+brianc/node-postgres,2a5850fb0db1,README.md,4,warning,dropped-html,GitHub removes class= in <span>,yes,
+brianc/node-postgres,2a5850fb0db1,README.md,5,warning,dropped-html,GitHub removes class= in <span>,yes,
+redis/ioredis,e78c40229f93,README.md,1011,hint,wide-table,"the table needs about 480 px, a phone has 358",yes,
+redis/ioredis,e78c40229f93,README.md,1628,hint,wide-table,"the table needs about 508 px, a phone has 358",yes,
+redis/ioredis,e78c40229f93,README.md,1635,hint,wide-table,"the table needs about 508 px, a phone has 358",yes,
+redis/ioredis,e78c40229f93,README.md,1725,warning,no-alt,https://opencollective.com/ioredis/contributors.svg?width=890&showBtn=false has no alt text,yes,
+jaredhanson/passport,217018dbc46d,README.md,26,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/auth0.svg has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,41,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/workos.png has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,56,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/descope.svg has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,69,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/fusionauth.png has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,84,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/stytch.png has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,111,warning,heading-skip,"""Strategies"" has level 4 after level 2",yes,
+uuidjs/uuid,4337511b5539,README.md,465,error,dead-link,"/uuidjs/uuid/blob/main/wdio.conf.js does not exist, did you mean wdio.conf.js?",no,"/OWNER/NAME/blob/... may work on GitHub, not tested, counted as false; no longer reported"
+uuidjs/uuid,4337511b5539,README_js.md,494,error,dead-link,"/uuidjs/uuid/blob/main/wdio.conf.js does not exist, did you mean wdio.conf.js?",no,"/OWNER/NAME/blob/... may work on GitHub, not tested, counted as false; no longer reported"
+SBoudrias/Inquirer.js,d544629b6772,packages/prompts/README.md,20,hint,wide-table,"the table needs about 615 px, a phone has 358",yes,
+SBoudrias/Inquirer.js,d544629b6772,packages/prompts/README.md,216,hint,wide-table,"the table needs about 631 px, a phone has 358",yes,
+ramda/ramda,18b27a4e1a1f,README.md,17,warning,no-alt,https://ramdajs.com/ramdaFilled_200x235.png has no alt text,yes,
+colinhacks/zod,43ef1883df72,packages/zod/README.md,2,error,missing-picture,"logo.svg does not exist, did you mean logo.svg?",no,"README.md is a symbolic link, the picture lies beside the link; corrected afterwards"
+colinhacks/zod,43ef1883df72,packages/zod/README.md,34,warning,heading-skip,"""Read the docs →"" has level 3 after level 1",yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,20,warning,no-alt,https://ajv.js.org/img/gap.svg has no alt text,yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,20,warning,no-alt,https://ajv.js.org/img/reserved.svg has no alt text,yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,22,warning,no-alt,https://ajv.js.org/img/gap.svg has no alt text,yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,22,warning,no-alt,https://ajv.js.org/img/reserved.svg has no alt text,yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,24,warning,no-alt,https://ajv.js.org/img/gap.svg has no alt text,yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,60,warning,heading-skip,"""Open Collective sponsors"" has level 4 after level 2",yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,62,warning,no-alt,https://opencollective.com/ajv/individuals.svg?width=890 has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,64,warning,no-alt,https://opencollective.com/ajv/organization/0/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,65,warning,no-alt,https://opencollective.com/ajv/organization/1/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,66,warning,no-alt,https://opencollective.com/ajv/organization/2/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,67,warning,no-alt,https://opencollective.com/ajv/organization/3/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,68,warning,no-alt,https://opencollective.com/ajv/organization/4/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,69,warning,no-alt,https://opencollective.com/ajv/organization/5/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,70,warning,no-alt,https://opencollective.com/ajv/organization/6/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,71,warning,no-alt,https://opencollective.com/ajv/organization/7/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,72,warning,no-alt,https://opencollective.com/ajv/organization/8/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,73,warning,no-alt,https://opencollective.com/ajv/organization/9/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,74,warning,no-alt,https://opencollective.com/ajv/organization/10/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,75,warning,no-alt,https://opencollective.com/ajv/organization/11/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,76,warning,no-alt,https://opencollective.com/ajv/organization/12/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,77,warning,no-alt,https://opencollective.com/ajv/organization/13/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,78,warning,no-alt,https://opencollective.com/ajv/organization/14/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,79,warning,no-alt,https://opencollective.com/ajv/organization/15/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,80,warning,no-alt,https://opencollective.com/ajv/organization/16/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,81,warning,no-alt,https://opencollective.com/ajv/organization/17/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,82,warning,no-alt,https://opencollective.com/ajv/organization/18/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,83,warning,no-alt,https://opencollective.com/ajv/organization/19/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,84,warning,no-alt,https://opencollective.com/ajv/organization/20/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,85,warning,no-alt,https://opencollective.com/ajv/organization/21/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,86,warning,no-alt,https://opencollective.com/ajv/organization/22/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,87,warning,no-alt,https://opencollective.com/ajv/organization/23/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,88,warning,no-alt,https://opencollective.com/ajv/organization/24/avatar.svg has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,103,hint,small-letters,"text in ./docs/assets/download.png is about 4.7 px high on a phone, the limit is 6",yes,
+iamkun/dayjs,5dbb6d880be9,README.md,103,hint,wide-picture,"./docs/assets/download.png is 2560 px wide and shown at 838, 1676 are enough (168 kB now)",yes,
+iamkun/dayjs,5dbb6d880be9,README.md,112,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,116,warning,no-alt,https://netrouting.com/wp-content/uploads/2026/04/Logo-netrouting.png has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,120,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,128,warning,no-alt,https://github.com/user-attachments/assets/426c3476-dc34-44d1-a904-ed58dbd20dd6 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,136,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,140,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,143,warning,no-alt,https://github.com/user-attachments/assets/f5d5938e-48a1-420b-af72-c4012d3941c1 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,148,warning,no-alt,https://github.com/user-attachments/assets/8510473a-c097-4bc9-8c61-b7515194f6f5 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,152,warning,no-alt,https://github.com/user-attachments/assets/5108c56e-9666-45a6-bd0d-9f4b26597987 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,156,warning,no-alt,https://github.com/user-attachments/assets/803b9292-8bad-4f99-8e2e-8d9e492a5355 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,168,warning,no-alt,https://opencollective.com/dayjs/contributors.svg?width=890 has no alt text,yes,
+lukeed/clsx,925494cf31bc,readme.md,73,warning,heading-skip,"""clsx"" has level 4 after level 2",yes,
+lukeed/clsx,925494cf31bc,readme.md,77,hint,anchor-case,#API is called #api,yes,
+sindresorhus/got,4167819633e1,readme.md,103,warning,heading-skip,"""Main API"" has level 4 after level 2",yes,
+sindresorhus/got,4167819633e1,readme.md,162,hint,wide-table,"the table needs about 1059 px, a phone has 358",yes,
+sindresorhus/got,4167819633e1,readme.md,183,warning,no-alt,https://img.shields.io/github/issues-raw/sindresorhus/got?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,183,warning,no-alt,https://img.shields.io/github/issues-raw/NAME/node-fetch?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,183,warning,no-alt,https://img.shields.io/github/issues-raw/sindresorhus/ky?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,183,warning,no-alt,https://img.shields.io/github/issues-raw/axios/axios?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,183,warning,no-alt,https://img.shields.io/github/issues-raw/NAME/superagent?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,184,warning,no-alt,https://img.shields.io/github/issues-closed-raw/sindresorhus/got?color=blue&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,184,warning,no-alt,https://img.shields.io/github/issues-closed-raw/NAME/node-fetch?color=blue&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,184,warning,no-alt,https://img.shields.io/github/issues-closed-raw/sindresorhus/ky?color=blue&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,184,warning,no-alt,https://img.shields.io/github/issues-closed-raw/axios/axios?color=blue&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,184,warning,no-alt,https://img.shields.io/github/issues-closed-raw/NAME/superagent?color=blue&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,185,warning,no-alt,https://img.shields.io/npm/dm/got?color=darkgreen&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,185,warning,no-alt,https://img.shields.io/npm/dm/node-fetch?color=darkgreen&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,185,warning,no-alt,https://img.shields.io/npm/dm/ky?color=darkgreen&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,185,warning,no-alt,https://img.shields.io/npm/dm/axios?color=darkgreen&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,185,warning,no-alt,https://img.shields.io/npm/dm/superagent?color=darkgreen&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,186,warning,no-alt,https://img.shields.io/coveralls/github/NAME/node-fetch?color=0b9062&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,186,warning,no-alt,https://img.shields.io/codecov/c/github/sindresorhus/ky?color=0b9062&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,186,warning,no-alt,https://img.shields.io/coveralls/github/NAME/axios?color=0b9062&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,186,warning,no-alt,https://img.shields.io/codecov/c/github/NAME/superagent?color=0b9062&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,187,warning,no-alt,https://github.com/sindresorhus/got/actions/workflows/main.yml/badge.svg has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,187,warning,no-alt,https://img.shields.io/travis/NAME/node-fetch?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,187,warning,no-alt,https://github.com/sindresorhus/ky/actions/workflows/main.yml/badge.svg has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,187,warning,no-alt,https://img.shields.io/travis/axios/axios?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,187,warning,no-alt,https://img.shields.io/travis/NAME/superagent?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,188,warning,no-alt,https://img.shields.io/github/issues-raw/sindresorhus/got/bug?color=darkred&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,188,warning,no-alt,https://img.shields.io/github/issues-raw/NAME/node-fetch/bug?color=darkred&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,188,warning,no-alt,https://img.shields.io/github/issues-raw/sindresorhus/ky/bug?color=darkred&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,188,warning,no-alt,https://img.shields.io/github/issues-raw/axios/axios/bug-fix?color=darkred&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,188,warning,no-alt,https://img.shields.io/github/issues-raw/NAME/superagent/Bug?color=darkred&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,189,warning,no-alt,https://badgen.net/npm/dependents/got?color=orange&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,189,warning,no-alt,https://badgen.net/npm/dependents/node-fetch?color=orange&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,189,warning,no-alt,https://badgen.net/npm/dependents/ky?color=orange&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,189,warning,no-alt,https://badgen.net/npm/dependents/axios?color=orange&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,189,warning,no-alt,https://badgen.net/npm/dependents/superagent?color=orange&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,190,warning,no-alt,https://packagephobia.com/badge?p=got has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,190,warning,no-alt,https://packagephobia.com/badge?p=node-fetch has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,190,warning,no-alt,https://packagephobia.com/badge?p=ky has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,190,warning,no-alt,https://packagephobia.com/badge?p=axios has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,190,warning,no-alt,https://packagephobia.com/badge?p=superagent has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,191,warning,no-alt,https://img.shields.io/github/stars/sindresorhus/got?color=white&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,191,warning,no-alt,https://img.shields.io/github/stars/NAME/node-fetch?color=white&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,191,warning,no-alt,https://img.shields.io/github/stars/sindresorhus/ky?color=white&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,191,warning,no-alt,https://img.shields.io/github/stars/axios/axios?color=white&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,191,warning,no-alt,https://img.shields.io/github/stars/NAME/superagent?color=white&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,192,warning,no-alt,https://badgen.net/npm/types/got?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,192,warning,no-alt,https://badgen.net/npm/types/node-fetch?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,192,warning,no-alt,https://badgen.net/npm/types/ky?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,192,warning,no-alt,https://badgen.net/npm/types/axios?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,192,warning,no-alt,https://badgen.net/npm/types/superagent?label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,193,warning,no-alt,https://img.shields.io/github/last-commit/sindresorhus/got?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,193,warning,no-alt,https://img.shields.io/github/last-commit/NAME/node-fetch?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,193,warning,no-alt,https://img.shields.io/github/last-commit/sindresorhus/ky?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,193,warning,no-alt,https://img.shields.io/github/last-commit/axios/axios?color=gray&label has no alt text,yes,
+sindresorhus/got,4167819633e1,readme.md,193,warning,no-alt,https://img.shields.io/github/last-commit/NAME/superagent?color=gray&label has no alt text,yes,
+cheeriojs/cheerio,c9d97eb76d64,Readme.md,3,warning,heading-skip,"""The fast, flexible, and elegant library for parsing and manipulating HTML and XML."" has level 5 after level 1",yes,
+open-cli-tools/concurrently,5b7a92e956e1,README.md,12,warning,empty-start,docs/demo.gif begins with an empty frame,yes,
+open-cli-tools/concurrently,5b7a92e956e1,README.md,47,hint,wide-table,"the table needs about 606 px, a phone has 358",yes,
+open-cli-tools/concurrently,5b7a92e956e1,README.md,137,hint,anchor-case,#CloseEvent is called #closeevent,yes,
+open-cli-tools/concurrently,5b7a92e956e1,README.md,140,hint,anchor-case,#Command is called #command,yes,
+open-cli-tools/concurrently,5b7a92e956e1,README.md,237,hint,anchor-case,#CloseEvent is called #closeevent,yes,
+markedjs/marked,17692380edb6,README.md,2,warning,no-alt,https://marked.js.org/img/logo-black.svg has no alt text,yes,
+highlightjs/highlight.js,23ca096184f5,README.md,61,warning,heading-skip,"""Upgrading to Version 11"" has level 4 after level 1",yes,
+mrdoob/three.js,66e8c9b1d969,README.md,9,warning,heading-skip,"""JavaScript 3D library"" has level 4 after level 1",yes,
+pinojs/pino,1cb7c3aeab68,README.md,92,hint,small-letters,"text in pretty-demo.png is about 5.3 px high on a phone, the limit is 6",yes,
+nodemailer/nodemailer,64c22c11db25,README.md,44,warning,heading-skip,"""First review the docs"" has level 4 after level 2",yes,
+pugjs/pug,c323ed3e630b,README.md,1,warning,no-alt,https://cdn.rawgit.com/pugjs/pug-logo/eec436cee8fd9d1726d7839cbe99d1f694692c0c/SVG/pug-final-logo-_-colour-128.svg has no alt text,yes,
+pugjs/pug,c323ed3e630b,README.md,220,warning,no-alt,https://opencollective.com/pug/backer/0/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,221,warning,no-alt,https://opencollective.com/pug/backer/1/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,222,warning,no-alt,https://opencollective.com/pug/backer/2/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,223,warning,no-alt,https://opencollective.com/pug/backer/3/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,224,warning,no-alt,https://opencollective.com/pug/backer/4/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,225,warning,no-alt,https://opencollective.com/pug/backer/5/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,226,warning,no-alt,https://opencollective.com/pug/backer/6/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,227,warning,no-alt,https://opencollective.com/pug/backer/7/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,228,warning,no-alt,https://opencollective.com/pug/backer/8/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,229,warning,no-alt,https://opencollective.com/pug/backer/9/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,230,warning,no-alt,https://opencollective.com/pug/backer/10/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,231,warning,no-alt,https://opencollective.com/pug/backer/11/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,232,warning,no-alt,https://opencollective.com/pug/backer/12/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,233,warning,no-alt,https://opencollective.com/pug/backer/13/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,234,warning,no-alt,https://opencollective.com/pug/backer/14/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,235,warning,no-alt,https://opencollective.com/pug/backer/15/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,236,warning,no-alt,https://opencollective.com/pug/backer/16/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,237,warning,no-alt,https://opencollective.com/pug/backer/17/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,238,warning,no-alt,https://opencollective.com/pug/backer/18/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,239,warning,no-alt,https://opencollective.com/pug/backer/19/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,240,warning,no-alt,https://opencollective.com/pug/backer/20/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,241,warning,no-alt,https://opencollective.com/pug/backer/21/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,242,warning,no-alt,https://opencollective.com/pug/backer/22/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,243,warning,no-alt,https://opencollective.com/pug/backer/23/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,244,warning,no-alt,https://opencollective.com/pug/backer/24/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,245,warning,no-alt,https://opencollective.com/pug/backer/25/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,246,warning,no-alt,https://opencollective.com/pug/backer/26/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,247,warning,no-alt,https://opencollective.com/pug/backer/27/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,248,warning,no-alt,https://opencollective.com/pug/backer/28/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,249,warning,no-alt,https://opencollective.com/pug/backer/29/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,255,warning,no-alt,https://opencollective.com/pug/sponsor/0/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,256,warning,no-alt,https://opencollective.com/pug/sponsor/1/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,257,warning,no-alt,https://opencollective.com/pug/sponsor/2/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,258,warning,no-alt,https://opencollective.com/pug/sponsor/3/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,259,warning,no-alt,https://opencollective.com/pug/sponsor/4/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,260,warning,no-alt,https://opencollective.com/pug/sponsor/5/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,261,warning,no-alt,https://opencollective.com/pug/sponsor/6/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,262,warning,no-alt,https://opencollective.com/pug/sponsor/7/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,263,warning,no-alt,https://opencollective.com/pug/sponsor/8/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,264,warning,no-alt,https://opencollective.com/pug/sponsor/9/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,265,warning,no-alt,https://opencollective.com/pug/sponsor/10/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,266,warning,no-alt,https://opencollective.com/pug/sponsor/11/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,267,warning,no-alt,https://opencollective.com/pug/sponsor/12/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,268,warning,no-alt,https://opencollective.com/pug/sponsor/13/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,269,warning,no-alt,https://opencollective.com/pug/sponsor/14/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,270,warning,no-alt,https://opencollective.com/pug/sponsor/15/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,271,warning,no-alt,https://opencollective.com/pug/sponsor/16/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,272,warning,no-alt,https://opencollective.com/pug/sponsor/17/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,273,warning,no-alt,https://opencollective.com/pug/sponsor/18/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,274,warning,no-alt,https://opencollective.com/pug/sponsor/19/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,275,warning,no-alt,https://opencollective.com/pug/sponsor/20/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,276,warning,no-alt,https://opencollective.com/pug/sponsor/21/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,277,warning,no-alt,https://opencollective.com/pug/sponsor/22/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,278,warning,no-alt,https://opencollective.com/pug/sponsor/23/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,279,warning,no-alt,https://opencollective.com/pug/sponsor/24/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,280,warning,no-alt,https://opencollective.com/pug/sponsor/25/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,281,warning,no-alt,https://opencollective.com/pug/sponsor/26/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,282,warning,no-alt,https://opencollective.com/pug/sponsor/27/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,283,warning,no-alt,https://opencollective.com/pug/sponsor/28/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,284,warning,no-alt,https://opencollective.com/pug/sponsor/29/avatar.svg has no alt text,yes,a sponsor
+hapijs/hapi,8272e317ec86,README.md,1,warning,no-alt,https://raw.githubusercontent.com/hapijs/assets/master/images/hapi.png has no alt text,yes,
+hapijs/hapi,8272e317ec86,README.md,5,warning,heading-skip,"""The Simple, Secure Framework Developers Trust"" has level 4 after level 1",yes,
+node-formidable/formidable,33d9d0263819,README.md,32,warning,languages-numbers,2025 is not in the same section of README_pt_BR.md,yes,
+node-formidable/formidable,33d9d0263819,README.md,48,warning,no-alt,https://badgen.net/npm/dw/formidable?icon=npm&cache=300 has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README.md,48,warning,no-alt,https://badgen.net/npm/dm/formidable?icon=npm&cache=300 has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README.md,49,warning,no-alt,https://badgen.net/npm/dy/formidable?icon=npm&cache=300 has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README.md,49,warning,no-alt,https://badgen.net/npm/dt/formidable?icon=npm&cache=300&label=total%20downloads has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README.md,800,hint,wide-table,"the table needs about 653 px, a phone has 358",yes,
+node-formidable/formidable,33d9d0263819,README.md,802,error,dead-anchor,no heading #design-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,802,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,803,error,dead-anchor,no heading #infra-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,803,error,dead-anchor,no heading #design-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,803,error,dead-anchor,no heading #example-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,803,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,803,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,804,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,805,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,805,error,dead-anchor,no heading #financial-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,805,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,805,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,806,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,806,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,807,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,810,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,810,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,810,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,811,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,813,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,815,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README.md,820,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,1,warning,languages-structure,"30 blocks of code here, 31 in README.md",yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,38,warning,no-alt,https://badgen.net/npm/dw/formidable?icon=npm&cache=300 has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,38,warning,no-alt,https://badgen.net/npm/dm/formidable?icon=npm&cache=300 has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,39,warning,no-alt,https://badgen.net/npm/dy/formidable?icon=npm&cache=300 has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,39,warning,no-alt,https://badgen.net/npm/dt/formidable?icon=npm&cache=300&label=total%20downloads has no alt text,yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,61,error,dead-anchor,no heading #options,yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,290,error,dead-anchor,no heading #options,yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,746,hint,wide-table,"the table needs about 653 px, a phone has 358",yes,
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,748,error,dead-anchor,no heading #design-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,748,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,749,error,dead-anchor,no heading #infra-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,749,error,dead-anchor,no heading #design-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,749,error,dead-anchor,no heading #example-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,749,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,749,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,750,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,751,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,751,error,dead-anchor,no heading #financial-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,751,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,751,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,752,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,752,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,753,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,756,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,756,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,756,error,dead-anchor,no heading #maintenance-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,757,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,759,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,761,error,dead-anchor,no heading #question-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+node-formidable/formidable,33d9d0263819,README_pt_BR.md,766,error,dead-anchor,no heading #ideas-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,405,hint,wide-table,"the table needs about 723 px, a phone has 358",yes,
+patorjk/figlet.js,083346218e43,README.md,408,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,408,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,408,error,dead-anchor,no heading #test-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,408,error,dead-anchor,no heading #infra-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,408,error,dead-anchor,no heading #example-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,409,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,409,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,409,error,dead-anchor,no heading #test-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,410,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,410,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,411,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,411,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,412,error,dead-anchor,no heading #infra-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,413,error,dead-anchor,no heading #example-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,413,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,414,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,414,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,417,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,418,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,418,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,419,error,dead-anchor,no heading #design-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,419,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,420,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,421,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,422,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,423,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,426,error,dead-anchor,no heading #doc-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,427,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,428,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,429,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,429,error,dead-anchor,no heading #example-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,430,error,dead-anchor,no heading #code-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+patorjk/figlet.js,083346218e43,README.md,430,error,dead-anchor,no heading #test-NAME,yes,"made by a bot for the list of contributors, leads nowhere"
+(withheld),,,,hint,name-in-file,the metadata has a name or a serial number,yes,
+(withheld),,,,warning,home-folder,contains the path of a home folder,yes,
+(withheld),,,,warning,home-folder,contains the path of a home folder,yes,
+(withheld),,,,hint,name-in-file,the metadata has a name or a serial number,yes,
+(withheld),,,,warning,home-folder,contains the path of a home folder,yes,
+(withheld),,,,hint,name-in-file,the metadata has a name or a serial number,yes,
+(withheld),,,,error,position,contains GPS coordinates,yes,
+(withheld),,,,error,position,contains GPS coordinates,yes,
+(withheld),,,,error,position,contains GPS coordinates,yes,
+(withheld),,,,error,position,contains GPS coordinates,yes,
+(withheld),,,,hint,name-in-file,the metadata has a name or a serial number,yes,
+(withheld),,,,hint,name-in-file,the metadata has a name or a serial number,yes,"a picture for a test, perhaps on purpose"

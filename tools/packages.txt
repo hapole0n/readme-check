@@ -1,0 +1,10 @@
+express react react-dom lodash axios chalk commander debug moment webpack eslint prettier typescript jest mocha chai vite
+rollup esbuild svelte vue next nuxt redux rxjs jquery bootstrap tailwindcss postcss autoprefixer sass less gulp grunt
+babel-loader css-loader style-loader html-webpack-plugin webpack-cli webpack-dev-server dotenv cors body-parser morgan
+mongoose sequelize knex pg mysql2 redis ioredis socket.io ws passport jsonwebtoken bcrypt uuid nanoid yargs inquirer ora
+glob minimatch rimraf mkdirp fs-extra semver async bluebird q underscore ramda immutable immer zod joi yup ajv validator
+date-fns dayjs luxon classnames clsx styled-components node-fetch got superagent request cheerio puppeteer playwright
+cypress sinon nock supertest husky lint-staged concurrently nodemon pm2 cross-env npm-run-all through2 marked
+markdown-it remark highlight.js prismjs d3 three chart.js leaflet pino winston bunyan nodemailer handlebars ejs pug
+fastify koa hapi @babel/core @types/node sharp jimp multer formidable helmet compression serve-static http-proxy execa
+cross-spawn which shelljs minimist meow boxen figlet colors kleur picocolors ansi-styles strip-ansi string-width

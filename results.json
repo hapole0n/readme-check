@@ -1,0 +1,112 @@
+{
+  "public": {
+    "listed": 49,
+    "repositories": 49,
+    "readme_files": 52,
+    "findings": 330,
+    "errors": 88,
+    "warnings": 218,
+    "hints": 24,
+    "false_alarms": 3,
+    "pictures_of_sponsors": 117,
+    "links_of_a_bot": 77,
+    "repositories_with_findings": 31,
+    "repositories_with_dead_links": 6,
+    "median_seconds": 0.02,
+    "by_rule": {
+      "no-alt": 199,
+      "dead-anchor": 79,
+      "wide-table": 10,
+      "heading-skip": 10,
+      "anchor-case": 5,
+      "name-in-file": 5,
+      "dead-link": 4,
+      "position": 4,
+      "dropped-html": 3,
+      "home-folder": 3,
+      "wide-picture": 2,
+      "small-letters": 2,
+      "missing-picture": 1,
+      "empty-start": 1,
+      "languages-numbers": 1,
+      "languages-structure": 1
+    },
+    "false_by_rule": {
+      "dead-link": 2,
+      "missing-picture": 1
+    }
+  },
+  "first": {
+    "listed": 48,
+    "repositories": 48,
+    "readme_files": 48,
+    "findings": 295,
+    "errors": 21,
+    "warnings": 243,
+    "hints": 31,
+    "false_alarms": 4,
+    "pictures_of_sponsors": 173,
+    "links_of_a_bot": 17,
+    "repositories_with_findings": 30,
+    "repositories_with_dead_links": 5,
+    "median_seconds": 0.03,
+    "by_rule": {
+      "no-alt": 201,
+      "dead-anchor": 21,
+      "wide-table": 19,
+      "dropped-html": 13,
+      "heading-skip": 13,
+      "home-folder": 13,
+      "anchor-case": 8,
+      "markdown-in-html": 3,
+      "wide-picture": 1,
+      "avif-alone": 1,
+      "small-letters": 1,
+      "name-in-file": 1
+    },
+    "false_by_rule": {
+      "no-alt": 2,
+      "home-folder": 2
+    }
+  },
+  "own": {
+    "repositories": 25,
+    "readme_files": 50,
+    "errors": 0,
+    "warnings": 0,
+    "hints": 220,
+    "by_rule": {
+      "small-letters": 154,
+      "wide-table": 66
+    }
+  },
+  "parser": {
+    "files": 113,
+    "same_page": 108,
+    "tags_and_words": 94690,
+    "headings": 2256,
+    "other_anchors": 0
+  },
+  "tables": {
+    "readme_files": 97,
+    "tables": 291,
+    "wide": 111,
+    "found": 108,
+    "false_alarms": 4
+  },
+  "tables_public": {
+    "readme_files": 30,
+    "tables": 71,
+    "wide": 30,
+    "found": 29,
+    "false_alarms": 0
+  },
+  "letters": {
+    "drawings": 56,
+    "found": 54,
+    "middle_error_percent": 2.7,
+    "largest_error_percent": 13.0
+  },
+  "rules": 26,
+  "test_functions": 106
+}

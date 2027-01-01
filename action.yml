@@ -1,0 +1,31 @@
+name: README check
+description: Shows a README the way GitHub shows it and finds what is broken in it
+author: Oleh Kropyva
+branding:
+  icon: book-open
+  color: blue
+inputs:
+  path:
+    description: Folder of the repository, or one Markdown file
+    default: "."
+  arguments:
+    description: More options, for example --strict --no-hints
+    default: ""
+  pictures:
+    description: Folder for photographs of the page, empty for none. A browser is installed for them
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        WHERE: ${{ inputs.path }}
+        MORE: ${{ inputs.arguments }}
+        PICTURES: ${{ inputs.pictures }}
+      run: |
+        python3 -I -m venv "$RUNNER_TEMP/readme-check"
+        . "$RUNNER_TEMP/readme-check/bin/activate"
+        pip install --quiet "$GITHUB_ACTION_PATH${PICTURES:+[pictures]}"
+        if [ -n "$PICTURES" ]; then playwright install --with-deps chromium; fi
+        read -rd "" -a more <<< "$MORE" || true
+        readme-check "$WHERE" --format github ${PICTURES:+--pictures "$PICTURES"} "${more[@]}"

@@ -36,22 +36,26 @@ class Link:
 
 @dataclass
 class Image:
-    """A picture. `alt` is None when the attribute is missing, `sources` are the files of `<picture>`."""
+    """A picture. `sources` are the files of `<picture>`, `silent` says that it was left without a description.
+
+    `alt=""` in HTML says that a picture is only decoration. That is fine, except when it is all that a link contains.
+    """
 
     src: str
     line: int
-    alt: str | None = None
+    alt: str = ""
+    silent: bool = False
     width: str | None = None
     sources: list[tuple[str, int, str]] = field(default_factory=list)  # address, line, type
 
 
 @dataclass
 class Table:
-    """A table as text. `pixels` holds the width of the widest picture in every column."""
+    """A table: the text of every cell, and the same as pieces that are bold, code or plain."""
 
     line: int
     rows: list[list[str]] = field(default_factory=list)
-    pixels: dict[int, int] = field(default_factory=dict)
+    pieces: list[tuple[int, int, str, bool, bool]] = field(default_factory=list)  # row, column, text, bold, code
 
 
 @dataclass
@@ -85,7 +89,7 @@ class Document:
         self.tables: list[Table] = []
         self.texts: list[Text] = []
         self.dropped: list[Dropped] = []
-        self.html_markdown: list[int] = []
+        self.html_markdown: list[tuple[int, str]] = []  # line, the block of HTML around it
         self.anchors: set[str] = set()
         self.code_blocks: list[tuple[int, str]] = []
         self.tokens = github.parser().parse(source)
@@ -94,11 +98,11 @@ class Document:
     @classmethod
     def open(cls, path: Path, root: Path) -> Document:
         """Read a file, its name is given from the root of the repository."""
-        return cls(path.read_text(encoding="utf-8", errors="replace"), path.relative_to(root).as_posix(), path)
+        return cls(path.read_text(encoding="utf-8-sig", errors="replace"), path.relative_to(root).as_posix(), path)
 
 
 class _Html(HTMLParser):
-    """Sends the tags of raw HTML to the reader. One parser for the file, because tags may open and close in two pieces."""
+    """Sends the tags of raw HTML to the reader. One parser for all, a tag may close in another piece."""
 
     def __init__(self, reader: _Reader) -> None:
         super().__init__(convert_charrefs=True)
@@ -131,10 +135,11 @@ class _Reader:
     def __init__(self, doc: Document) -> None:
         self.doc, self.html, self.slugs = doc, _Html(self), github.Slugs()
         self.bold = self.code = self.swallowed = 0
+        self.nameless: list[Image] | None = None  # decoration in a link that has no words yet
         self.heading: tuple[int, int, list[str]] | None = None
         self.table: Table | None = None
         self.picture: list[tuple[str, int, str]] | None = None
-        self.in_block = False
+        self.in_block, self.head, self.block = False, False, ""
 
     # Markdown -------------------------------------------------------------------------------------------------------
     def read(self, tokens: list[Token]) -> None:
@@ -150,6 +155,10 @@ class _Reader:
                 self.in_block = False
             elif t.type in {"fence", "code_block"}:
                 self.doc.code_blocks.append((line, t.info.strip()))
+                if self.table and self.table.rows and self.table.rows[-1]:  # its lines are not broken
+                    longest = max(t.content.splitlines(), key=len, default="").replace(" ", "_")
+                    place = len(self.table.rows) - 1, len(self.table.rows[-1]) - 1
+                    self.table.pieces.append((*place, f"{longest}____", False, True))
             elif t.tag and t.nesting == 1:
                 self.start(t.tag, {}, line)
             elif t.tag and t.nesting == -1:
@@ -184,38 +193,46 @@ class _Reader:
             if tag in github.SWALLOWED:
                 self.swallowed += 1
             if tag not in github.ALLOWED:
-                doc.dropped.append(Dropped(f"<{tag}>", line))
+                if tag != "video" or "github" not in attrs.get("src", ""):  # films uploaded to GitHub are played
+                    doc.dropped.append(Dropped(f"<{tag}>", line))
                 return
             doc.dropped += [Dropped(f"{a}= in <{tag}>", line) for a in attrs if a in github.DROPPED_ATTRIBUTES]
             doc.anchors |= {attrs[a] for a in ("id", "name") if attrs.get(a)}
-        if tag in {"b", "strong"}:
+            if tag in {"p", "div", "td", "th", "li", "details", "summary", "blockquote"}:
+                self.block = tag
+        if tag == "br":
+            self.text(" ", line)
+        elif tag in {"b", "strong"}:
             self.bold += 1
         elif tag in {"code", "pre", "kbd", "samp", "tt"}:
             self.code += 1
         elif re.fullmatch(r"h[1-6]", tag):
             self.heading = (int(tag[1]), line, [])
         elif tag == "a" and "href" in attrs:
-            doc.links.append(Link(attrs["href"], line))
+            self.nameless = [] if not attrs.get("aria-label") else None
+            doc.links.append(Link(github.trimmed(attrs["href"]), line))
         elif tag == "picture":
             self.picture = []
         elif tag == "source" and self.picture is not None:
-            for address in attrs.get("srcset", "").split(","):
-                if address.strip():
-                    self.picture.append((address.split()[0], line, attrs.get("type", "")))
+            pieces = github.sources(attrs.get("srcset", ""))
+            self.picture += [(github.trimmed(a), line, attrs.get("type", "")) for a, _ in pieces]
         elif tag == "img":
-            image = Image(attrs.get("src", ""), line, attrs.get("alt"), attrs.get("width"), self.picture or [])
+            alt = attrs.get("alt", "").strip()
+            silent = not alt and ("alt" not in attrs or not html)
+            src = github.trimmed(attrs.get("src", ""))
+            image = Image(src, line, alt, silent, attrs.get("width"), self.picture or [])
             doc.images.append(image)
-            if self.heading:
-                self.heading[2].append("")
-            if self.table and self.table.rows and self.table.rows[-1] and (image.width or "").isdigit():
-                column = len(self.table.rows[-1]) - 1
-                self.table.pixels[column] = max(self.table.pixels.get(column, 0), int(image.width or 0))
+            if alt:
+                self.nameless = None
+            elif self.nameless is not None:
+                self.nameless.append(image)
         elif tag == "table":
             self.table = Table(line)
             doc.tables.append(self.table)
         elif tag == "tr" and self.table:
             self.table.rows.append([])
         elif tag in {"td", "th"} and self.table and self.table.rows:
+            self.head = tag == "th"
             self.table.rows[-1].append("")
 
     def end(self, tag: str) -> None:
@@ -230,6 +247,10 @@ class _Reader:
             text = "".join(words).strip()
             self.doc.headings.append(Heading(level, text, self.slugs.add(text), line))
             self.heading = None
+        elif tag == "a":
+            for image in self.nameless or []:
+                image.silent = True
+            self.nameless = None
         elif tag == "table":
             self.table = None
         elif tag == "picture":
@@ -239,9 +260,13 @@ class _Reader:
         if self.swallowed or not text:
             return
         if html and self.in_block and not self.code and _MARKDOWN.search(text):
-            self.doc.html_markdown.append(line)
+            self.doc.html_markdown.append((line, self.block))
+        if text.strip():
+            self.nameless = None
         if self.heading:
             self.heading[2].append(text)
         if self.table and self.table.rows and self.table.rows[-1]:
             self.table.rows[-1][-1] += text
+            place = len(self.table.rows) - 1, len(self.table.rows[-1]) - 1
+            self.table.pieces.append((*place, text, bool(self.bold) or self.head, bool(self.code)))
         self.doc.texts.append(Text(text, line, bool(self.bold), len(self.doc.headings), bool(self.code)))

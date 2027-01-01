@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check . && ruff format --check .
+      - name: Tests without a browser
+        run: pytest -q
+      - name: Tests with a browser
+        if: matrix.python == '3.13'
+        run: |
+          pip install -e ".[dev,pictures]"
+          playwright install --with-deps chromium
+          pytest -q tests/test_browser.py
+
+  this-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The action of this repository checks its own README
+        uses: ./
+        with:
+          arguments: --strict
+          pictures: readme-pictures
+      - uses: actions/upload-artifact@v7
+        with:
+          name: readme-pictures
+          path: readme-pictures/
