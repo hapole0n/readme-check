@@ -1,11 +1,13 @@
 """Collects the measurements into `results.json`.
 
 python tools/results.py list PUBLIC.json TABLE.csv   writes one row for every finding of `tools/public.py`, to be read
+python tools/results.py withhold TABLE.csv           takes private places and names of persons out, before a commit
 python tools/results.py SCRATCH                      needs in this folder: compare.json, tables.json, letters.json,
                                                      public_tables.json (tools/tables.py),
                                                      own.json (tools/survey.py), first.json and public.json
 
-In the tables the column `right` gets `yes` or `no` for every finding, and a remark where one is needed.
+In the tables the column `right` gets `yes` or `no` for every finding, and a remark where one is needed. Two remarks are
+counted: pictures of sponsors, and links that the bot all-contributors wrote.
 """
 
 from __future__ import annotations
@@ -21,6 +23,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FIRST, PUBLIC = ROOT / "tools" / "public_findings_first.csv", ROOT / "tools" / "public_findings.csv"
 COLUMNS = ["repository", "commit", "file", "line", "level", "rule", "message", "right", "remark"]
+PRIVATE = {
+    "position": "contains GPS coordinates",
+    "name-in-file": "the metadata has a name or a serial number",
+    "home-folder": "contains the path of a home folder",
+}
+SPONSOR, BOT = "a sponsor", "made by a bot for the list of contributors, leads nowhere"
+# #KIND-NAME, the links of the bot all-contributors
+_CONTRIBUTOR = re.compile(
+    r"#(a11y|audio|blog|bug|business|code|content|data|design|doc|eventOrganizing|example|financial|fundingFinding|ideas|infra"
+    r"|maintenance|mentoring|platform|plugin|projectManagement|promotion|question|research|review|security|talk|test|tool"
+    r"|translation|tutorial|userTesting|video)-.*"
+)
 
 
 def write_list(source: Path, table: Path) -> None:
@@ -35,6 +49,21 @@ def write_list(source: Path, table: Path) -> None:
                 answer = old.get(key, {"right": "", "remark": ""})
                 row = {"repository": name, "commit": x["commit"][:12], **y}
                 out.writerow({**row, "right": answer["right"], "remark": answer["remark"]})
+
+
+def withhold(table: Path) -> None:
+    """Afterwards the count can still be checked, but the table leads nobody to private data or to a person."""
+    rows = read_list(table)
+    for r in rows:
+        if r["rule"] in PRIVATE:
+            r.update(repository="(withheld)", commit="", file="", line="", message=PRIVATE[r["rule"]])
+        if r["rule"] == "dead-anchor":
+            r["message"] = _CONTRIBUTOR.sub(r"#\1-NAME", r["message"])
+        r["message"] = re.sub(r"(avatars\d*\.githubusercontent\.com/u/)\S+", r"\1...", r["message"])
+    with table.open("w", encoding="utf-8", newline="") as f:
+        out = csv.DictWriter(f, COLUMNS, lineterminator="\n")
+        out.writeheader()
+        out.writerows(rows)
 
 
 def read_list(table: Path) -> list[dict[str, str]]:
@@ -54,7 +83,7 @@ def public(rows: list[dict[str, str]], runs: dict) -> dict:
         sys.exit("some findings were not read yet")
     checked = {k: x for k, x in runs.items() if "findings" in x}
     levels = Counter(r["level"] for r in rows)
-    dead = {r["repository"] for r in rows if r["rule"] in {"dead-anchor", "dead-link", "missing-picture"}}
+    dead = {"dead-anchor", "dead-link", "missing-picture"}
     return {
         "listed": len(runs),
         "repositories": len(checked),
@@ -64,8 +93,10 @@ def public(rows: list[dict[str, str]], runs: dict) -> dict:
         "warnings": levels["warning"],
         "hints": levels["hint"],
         "false_alarms": sum(r["right"] == "no" for r in rows),
-        "repositories_with_findings": len({r["repository"] for r in rows}),
-        "repositories_with_dead_links": len(dead),
+        "pictures_of_sponsors": sum(r["remark"] == SPONSOR for r in rows),
+        "links_of_a_bot": sum(r["remark"] == BOT for r in rows),
+        "repositories_with_findings": sum(bool(x["findings"]) for x in checked.values()),
+        "repositories_with_dead_links": sum(any(f["rule"] in dead for f in x["findings"]) for x in checked.values()),
         "median_seconds": statistics.median(x["seconds"] for x in checked.values()),
         "by_rule": by_rule(rows),
         "false_by_rule": by_rule([r for r in rows if r["right"] == "no"]),
@@ -105,5 +136,7 @@ def main(folder: Path) -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "list":
         write_list(Path(sys.argv[2]), Path(sys.argv[3]))
+    elif sys.argv[1] == "withhold":
+        withhold(Path(sys.argv[2]))
     else:
         main(Path(sys.argv[1]))

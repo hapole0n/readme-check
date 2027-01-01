@@ -2,9 +2,10 @@
 
 python -I tools/public.py LIST.txt OUT.json [FOLDER_FOR_CLONES]
 Every repository is cloned without its history, checked and deleted again. Nothing of it is started. The two lists come
-from `packages.txt`, the repositories behind these packages in this order: the first, fourth, seventh and so on are in
-`repositories_first.txt`, with them the rules were corrected. The second, fifth, eighth and so on are in
-`repositories.txt`, they were read once, after the last change of a rule.
+from the 147 packages in `packages.txt`, which belong to 146 repositories. In this order the first, fourth, seventh and
+so on are in `repositories_first.txt`, with them the rules were corrected. Place 124, DefinitelyTyped, was left out. The
+second, fifth, eighth and so on are in `repositories.txt`, they were read once, when the rules were finished. Only the
+width of tables (`tables.py`) had been adjusted on some of the same pages.
 """
 
 from __future__ import annotations

@@ -8,6 +8,8 @@
     "warnings": 218,
     "hints": 24,
     "false_alarms": 3,
+    "pictures_of_sponsors": 117,
+    "links_of_a_bot": 77,
     "repositories_with_findings": 31,
     "repositories_with_dead_links": 6,
     "median_seconds": 0.02,
@@ -43,6 +45,8 @@
     "warnings": 243,
     "hints": 31,
     "false_alarms": 4,
+    "pictures_of_sponsors": 173,
+    "links_of_a_bot": 17,
     "repositories_with_findings": 30,
     "repositories_with_dead_links": 5,
     "median_seconds": 0.03,
@@ -104,5 +108,5 @@
     "largest_error_percent": 13.0
   },
   "rules": 26,
-  "test_functions": 80
+  "test_functions": 91
 }

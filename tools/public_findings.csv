@@ -3,22 +3,22 @@ chalk/chalk,96a79b9fd859,readme.md,16,warning,no-alt,media/screenshot.png has no
 chalk/chalk,96a79b9fd859,readme.md,16,hint,wide-picture,"media/screenshot.png is 2864 px wide and shown at 838, 1676 are enough (241 kB now)",yes,
 rollup/rollup,ac5581e14b14,README.md,2,warning,no-alt,https://rollupjs.org/rollup-logo.svg has no alt text,yes,
 rollup/rollup,ac5581e14b14,README.md,115,warning,no-alt,https://opencollective.com/rollup/contributors.svg?width=890 has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,121,warning,no-alt,https://opencollective.com/rollup/backers.svg?width=890 has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/0/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/1/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/2/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/3/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/4/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/5/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/6/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/7/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/8/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/9/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/10/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/11/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/12/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/13/avatar.svg has no alt text,yes,
-rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/14/avatar.svg has no alt text,yes,
+rollup/rollup,ac5581e14b14,README.md,121,warning,no-alt,https://opencollective.com/rollup/backers.svg?width=890 has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/0/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/1/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/2/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/3/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/4/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/5/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/6/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/7/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/8/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/9/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/10/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/11/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/12/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/13/avatar.svg has no alt text,yes,a sponsor
+rollup/rollup,ac5581e14b14,README.md,127,warning,no-alt,https://opencollective.com/rollup/sponsor/14/avatar.svg has no alt text,yes,a sponsor
 vuejs/core,2f58b1377667,README.md,52,warning,no-alt,https://opencollective.com/vuejs/contributors.svg?width=890&limit=500 has no alt text,yes,
 reduxjs/redux,82edd722b273,README.md,1,warning,dropped-html,GitHub removes style= in <img>,yes,
 postcss/autoprefixer,9aabf44f0428,README.md,3,warning,no-alt,https://postcss.github.io/autoprefixer/logo.svg has no alt text,yes,
@@ -35,11 +35,11 @@ redis/ioredis,e78c40229f93,README.md,1011,hint,wide-table,"the table needs about
 redis/ioredis,e78c40229f93,README.md,1628,hint,wide-table,"the table needs about 508 px, a phone has 358",yes,
 redis/ioredis,e78c40229f93,README.md,1635,hint,wide-table,"the table needs about 508 px, a phone has 358",yes,
 redis/ioredis,e78c40229f93,README.md,1725,warning,no-alt,https://opencollective.com/ioredis/contributors.svg?width=890&showBtn=false has no alt text,yes,
-jaredhanson/passport,217018dbc46d,README.md,26,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/auth0.svg has no alt text,yes,
-jaredhanson/passport,217018dbc46d,README.md,41,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/workos.png has no alt text,yes,
-jaredhanson/passport,217018dbc46d,README.md,56,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/descope.svg has no alt text,yes,
-jaredhanson/passport,217018dbc46d,README.md,69,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/fusionauth.png has no alt text,yes,
-jaredhanson/passport,217018dbc46d,README.md,84,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/stytch.png has no alt text,yes,
+jaredhanson/passport,217018dbc46d,README.md,26,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/auth0.svg has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,41,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/workos.png has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,56,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/descope.svg has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,69,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/fusionauth.png has no alt text,yes,a sponsor
+jaredhanson/passport,217018dbc46d,README.md,84,warning,no-alt,https://raw.githubusercontent.com/jaredhanson/passport/master/sponsors/stytch.png has no alt text,yes,a sponsor
 jaredhanson/passport,217018dbc46d,README.md,111,warning,heading-skip,"""Strategies"" has level 4 after level 2",yes,
 uuidjs/uuid,4337511b5539,README.md,465,error,dead-link,"/uuidjs/uuid/blob/main/wdio.conf.js does not exist, did you mean wdio.conf.js?",no,"/OWNER/NAME/blob/... may work on GitHub, not tested, counted as false; no longer reported"
 uuidjs/uuid,4337511b5539,README_js.md,494,error,dead-link,"/uuidjs/uuid/blob/main/wdio.conf.js does not exist, did you mean wdio.conf.js?",no,"/OWNER/NAME/blob/... may work on GitHub, not tested, counted as false; no longer reported"
@@ -54,44 +54,44 @@ ajv-validator/ajv,720bbaf3ba40,README.md,22,warning,no-alt,https://ajv.js.org/im
 ajv-validator/ajv,720bbaf3ba40,README.md,22,warning,no-alt,https://ajv.js.org/img/reserved.svg has no alt text,yes,
 ajv-validator/ajv,720bbaf3ba40,README.md,24,warning,no-alt,https://ajv.js.org/img/gap.svg has no alt text,yes,
 ajv-validator/ajv,720bbaf3ba40,README.md,60,warning,heading-skip,"""Open Collective sponsors"" has level 4 after level 2",yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,62,warning,no-alt,https://opencollective.com/ajv/individuals.svg?width=890 has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,64,warning,no-alt,https://opencollective.com/ajv/organization/0/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,65,warning,no-alt,https://opencollective.com/ajv/organization/1/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,66,warning,no-alt,https://opencollective.com/ajv/organization/2/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,67,warning,no-alt,https://opencollective.com/ajv/organization/3/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,68,warning,no-alt,https://opencollective.com/ajv/organization/4/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,69,warning,no-alt,https://opencollective.com/ajv/organization/5/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,70,warning,no-alt,https://opencollective.com/ajv/organization/6/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,71,warning,no-alt,https://opencollective.com/ajv/organization/7/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,72,warning,no-alt,https://opencollective.com/ajv/organization/8/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,73,warning,no-alt,https://opencollective.com/ajv/organization/9/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,74,warning,no-alt,https://opencollective.com/ajv/organization/10/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,75,warning,no-alt,https://opencollective.com/ajv/organization/11/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,76,warning,no-alt,https://opencollective.com/ajv/organization/12/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,77,warning,no-alt,https://opencollective.com/ajv/organization/13/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,78,warning,no-alt,https://opencollective.com/ajv/organization/14/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,79,warning,no-alt,https://opencollective.com/ajv/organization/15/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,80,warning,no-alt,https://opencollective.com/ajv/organization/16/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,81,warning,no-alt,https://opencollective.com/ajv/organization/17/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,82,warning,no-alt,https://opencollective.com/ajv/organization/18/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,83,warning,no-alt,https://opencollective.com/ajv/organization/19/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,84,warning,no-alt,https://opencollective.com/ajv/organization/20/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,85,warning,no-alt,https://opencollective.com/ajv/organization/21/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,86,warning,no-alt,https://opencollective.com/ajv/organization/22/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,87,warning,no-alt,https://opencollective.com/ajv/organization/23/avatar.svg has no alt text,yes,
-ajv-validator/ajv,720bbaf3ba40,README.md,88,warning,no-alt,https://opencollective.com/ajv/organization/24/avatar.svg has no alt text,yes,
+ajv-validator/ajv,720bbaf3ba40,README.md,62,warning,no-alt,https://opencollective.com/ajv/individuals.svg?width=890 has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,64,warning,no-alt,https://opencollective.com/ajv/organization/0/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,65,warning,no-alt,https://opencollective.com/ajv/organization/1/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,66,warning,no-alt,https://opencollective.com/ajv/organization/2/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,67,warning,no-alt,https://opencollective.com/ajv/organization/3/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,68,warning,no-alt,https://opencollective.com/ajv/organization/4/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,69,warning,no-alt,https://opencollective.com/ajv/organization/5/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,70,warning,no-alt,https://opencollective.com/ajv/organization/6/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,71,warning,no-alt,https://opencollective.com/ajv/organization/7/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,72,warning,no-alt,https://opencollective.com/ajv/organization/8/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,73,warning,no-alt,https://opencollective.com/ajv/organization/9/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,74,warning,no-alt,https://opencollective.com/ajv/organization/10/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,75,warning,no-alt,https://opencollective.com/ajv/organization/11/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,76,warning,no-alt,https://opencollective.com/ajv/organization/12/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,77,warning,no-alt,https://opencollective.com/ajv/organization/13/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,78,warning,no-alt,https://opencollective.com/ajv/organization/14/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,79,warning,no-alt,https://opencollective.com/ajv/organization/15/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,80,warning,no-alt,https://opencollective.com/ajv/organization/16/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,81,warning,no-alt,https://opencollective.com/ajv/organization/17/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,82,warning,no-alt,https://opencollective.com/ajv/organization/18/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,83,warning,no-alt,https://opencollective.com/ajv/organization/19/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,84,warning,no-alt,https://opencollective.com/ajv/organization/20/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,85,warning,no-alt,https://opencollective.com/ajv/organization/21/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,86,warning,no-alt,https://opencollective.com/ajv/organization/22/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,87,warning,no-alt,https://opencollective.com/ajv/organization/23/avatar.svg has no alt text,yes,a sponsor
+ajv-validator/ajv,720bbaf3ba40,README.md,88,warning,no-alt,https://opencollective.com/ajv/organization/24/avatar.svg has no alt text,yes,a sponsor
 iamkun/dayjs,5dbb6d880be9,README.md,103,hint,small-letters,"text in ./docs/assets/download.png is about 4.7 px high on a phone, the limit is 6",yes,
 iamkun/dayjs,5dbb6d880be9,README.md,103,hint,wide-picture,"./docs/assets/download.png is 2560 px wide and shown at 838, 1676 are enough (168 kB now)",yes,
-iamkun/dayjs,5dbb6d880be9,README.md,112,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,116,warning,no-alt,https://netrouting.com/wp-content/uploads/2026/04/Logo-netrouting.png has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,120,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,128,warning,no-alt,https://github.com/user-attachments/assets/426c3476-dc34-44d1-a904-ed58dbd20dd6 has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,136,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,140,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,143,warning,no-alt,https://github.com/user-attachments/assets/f5d5938e-48a1-420b-af72-c4012d3941c1 has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,148,warning,no-alt,https://github.com/user-attachments/assets/8510473a-c097-4bc9-8c61-b7515194f6f5 has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,152,warning,no-alt,https://github.com/user-attachments/assets/5108c56e-9666-45a6-bd0d-9f4b26597987 has no alt text,yes,
-iamkun/dayjs,5dbb6d880be9,README.md,156,warning,no-alt,https://github.com/user-attachments/assets/803b9292-8bad-4f99-8e2e-8d9e492a5355 has no alt text,yes,
+iamkun/dayjs,5dbb6d880be9,README.md,112,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,116,warning,no-alt,https://netrouting.com/wp-content/uploads/2026/04/Logo-netrouting.png has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,120,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,128,warning,no-alt,https://github.com/user-attachments/assets/426c3476-dc34-44d1-a904-ed58dbd20dd6 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,136,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,140,warning,no-alt,https://avatars.githubusercontent.com/u/... has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,143,warning,no-alt,https://github.com/user-attachments/assets/f5d5938e-48a1-420b-af72-c4012d3941c1 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,148,warning,no-alt,https://github.com/user-attachments/assets/8510473a-c097-4bc9-8c61-b7515194f6f5 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,152,warning,no-alt,https://github.com/user-attachments/assets/5108c56e-9666-45a6-bd0d-9f4b26597987 has no alt text,yes,a sponsor
+iamkun/dayjs,5dbb6d880be9,README.md,156,warning,no-alt,https://github.com/user-attachments/assets/803b9292-8bad-4f99-8e2e-8d9e492a5355 has no alt text,yes,a sponsor
 iamkun/dayjs,5dbb6d880be9,README.md,168,warning,no-alt,https://opencollective.com/dayjs/contributors.svg?width=890 has no alt text,yes,
 lukeed/clsx,925494cf31bc,readme.md,73,warning,heading-skip,"""clsx"" has level 4 after level 2",yes,
 lukeed/clsx,925494cf31bc,readme.md,77,hint,anchor-case,#API is called #api,yes,
@@ -163,66 +163,66 @@ mrdoob/three.js,66e8c9b1d969,README.md,9,warning,heading-skip,"""JavaScript 3D l
 pinojs/pino,1cb7c3aeab68,README.md,92,hint,small-letters,"text in pretty-demo.png is about 5.3 px high on a phone, the limit is 6",yes,
 nodemailer/nodemailer,64c22c11db25,README.md,44,warning,heading-skip,"""First review the docs"" has level 4 after level 2",yes,
 pugjs/pug,c323ed3e630b,README.md,1,warning,no-alt,https://cdn.rawgit.com/pugjs/pug-logo/eec436cee8fd9d1726d7839cbe99d1f694692c0c/SVG/pug-final-logo-_-colour-128.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,220,warning,no-alt,https://opencollective.com/pug/backer/0/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,221,warning,no-alt,https://opencollective.com/pug/backer/1/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,222,warning,no-alt,https://opencollective.com/pug/backer/2/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,223,warning,no-alt,https://opencollective.com/pug/backer/3/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,224,warning,no-alt,https://opencollective.com/pug/backer/4/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,225,warning,no-alt,https://opencollective.com/pug/backer/5/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,226,warning,no-alt,https://opencollective.com/pug/backer/6/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,227,warning,no-alt,https://opencollective.com/pug/backer/7/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,228,warning,no-alt,https://opencollective.com/pug/backer/8/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,229,warning,no-alt,https://opencollective.com/pug/backer/9/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,230,warning,no-alt,https://opencollective.com/pug/backer/10/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,231,warning,no-alt,https://opencollective.com/pug/backer/11/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,232,warning,no-alt,https://opencollective.com/pug/backer/12/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,233,warning,no-alt,https://opencollective.com/pug/backer/13/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,234,warning,no-alt,https://opencollective.com/pug/backer/14/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,235,warning,no-alt,https://opencollective.com/pug/backer/15/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,236,warning,no-alt,https://opencollective.com/pug/backer/16/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,237,warning,no-alt,https://opencollective.com/pug/backer/17/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,238,warning,no-alt,https://opencollective.com/pug/backer/18/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,239,warning,no-alt,https://opencollective.com/pug/backer/19/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,240,warning,no-alt,https://opencollective.com/pug/backer/20/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,241,warning,no-alt,https://opencollective.com/pug/backer/21/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,242,warning,no-alt,https://opencollective.com/pug/backer/22/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,243,warning,no-alt,https://opencollective.com/pug/backer/23/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,244,warning,no-alt,https://opencollective.com/pug/backer/24/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,245,warning,no-alt,https://opencollective.com/pug/backer/25/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,246,warning,no-alt,https://opencollective.com/pug/backer/26/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,247,warning,no-alt,https://opencollective.com/pug/backer/27/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,248,warning,no-alt,https://opencollective.com/pug/backer/28/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,249,warning,no-alt,https://opencollective.com/pug/backer/29/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,255,warning,no-alt,https://opencollective.com/pug/sponsor/0/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,256,warning,no-alt,https://opencollective.com/pug/sponsor/1/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,257,warning,no-alt,https://opencollective.com/pug/sponsor/2/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,258,warning,no-alt,https://opencollective.com/pug/sponsor/3/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,259,warning,no-alt,https://opencollective.com/pug/sponsor/4/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,260,warning,no-alt,https://opencollective.com/pug/sponsor/5/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,261,warning,no-alt,https://opencollective.com/pug/sponsor/6/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,262,warning,no-alt,https://opencollective.com/pug/sponsor/7/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,263,warning,no-alt,https://opencollective.com/pug/sponsor/8/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,264,warning,no-alt,https://opencollective.com/pug/sponsor/9/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,265,warning,no-alt,https://opencollective.com/pug/sponsor/10/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,266,warning,no-alt,https://opencollective.com/pug/sponsor/11/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,267,warning,no-alt,https://opencollective.com/pug/sponsor/12/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,268,warning,no-alt,https://opencollective.com/pug/sponsor/13/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,269,warning,no-alt,https://opencollective.com/pug/sponsor/14/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,270,warning,no-alt,https://opencollective.com/pug/sponsor/15/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,271,warning,no-alt,https://opencollective.com/pug/sponsor/16/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,272,warning,no-alt,https://opencollective.com/pug/sponsor/17/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,273,warning,no-alt,https://opencollective.com/pug/sponsor/18/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,274,warning,no-alt,https://opencollective.com/pug/sponsor/19/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,275,warning,no-alt,https://opencollective.com/pug/sponsor/20/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,276,warning,no-alt,https://opencollective.com/pug/sponsor/21/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,277,warning,no-alt,https://opencollective.com/pug/sponsor/22/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,278,warning,no-alt,https://opencollective.com/pug/sponsor/23/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,279,warning,no-alt,https://opencollective.com/pug/sponsor/24/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,280,warning,no-alt,https://opencollective.com/pug/sponsor/25/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,281,warning,no-alt,https://opencollective.com/pug/sponsor/26/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,282,warning,no-alt,https://opencollective.com/pug/sponsor/27/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,283,warning,no-alt,https://opencollective.com/pug/sponsor/28/avatar.svg has no alt text,yes,
-pugjs/pug,c323ed3e630b,README.md,284,warning,no-alt,https://opencollective.com/pug/sponsor/29/avatar.svg has no alt text,yes,
+pugjs/pug,c323ed3e630b,README.md,220,warning,no-alt,https://opencollective.com/pug/backer/0/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,221,warning,no-alt,https://opencollective.com/pug/backer/1/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,222,warning,no-alt,https://opencollective.com/pug/backer/2/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,223,warning,no-alt,https://opencollective.com/pug/backer/3/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,224,warning,no-alt,https://opencollective.com/pug/backer/4/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,225,warning,no-alt,https://opencollective.com/pug/backer/5/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,226,warning,no-alt,https://opencollective.com/pug/backer/6/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,227,warning,no-alt,https://opencollective.com/pug/backer/7/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,228,warning,no-alt,https://opencollective.com/pug/backer/8/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,229,warning,no-alt,https://opencollective.com/pug/backer/9/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,230,warning,no-alt,https://opencollective.com/pug/backer/10/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,231,warning,no-alt,https://opencollective.com/pug/backer/11/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,232,warning,no-alt,https://opencollective.com/pug/backer/12/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,233,warning,no-alt,https://opencollective.com/pug/backer/13/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,234,warning,no-alt,https://opencollective.com/pug/backer/14/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,235,warning,no-alt,https://opencollective.com/pug/backer/15/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,236,warning,no-alt,https://opencollective.com/pug/backer/16/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,237,warning,no-alt,https://opencollective.com/pug/backer/17/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,238,warning,no-alt,https://opencollective.com/pug/backer/18/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,239,warning,no-alt,https://opencollective.com/pug/backer/19/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,240,warning,no-alt,https://opencollective.com/pug/backer/20/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,241,warning,no-alt,https://opencollective.com/pug/backer/21/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,242,warning,no-alt,https://opencollective.com/pug/backer/22/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,243,warning,no-alt,https://opencollective.com/pug/backer/23/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,244,warning,no-alt,https://opencollective.com/pug/backer/24/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,245,warning,no-alt,https://opencollective.com/pug/backer/25/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,246,warning,no-alt,https://opencollective.com/pug/backer/26/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,247,warning,no-alt,https://opencollective.com/pug/backer/27/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,248,warning,no-alt,https://opencollective.com/pug/backer/28/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,249,warning,no-alt,https://opencollective.com/pug/backer/29/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,255,warning,no-alt,https://opencollective.com/pug/sponsor/0/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,256,warning,no-alt,https://opencollective.com/pug/sponsor/1/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,257,warning,no-alt,https://opencollective.com/pug/sponsor/2/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,258,warning,no-alt,https://opencollective.com/pug/sponsor/3/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,259,warning,no-alt,https://opencollective.com/pug/sponsor/4/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,260,warning,no-alt,https://opencollective.com/pug/sponsor/5/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,261,warning,no-alt,https://opencollective.com/pug/sponsor/6/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,262,warning,no-alt,https://opencollective.com/pug/sponsor/7/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,263,warning,no-alt,https://opencollective.com/pug/sponsor/8/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,264,warning,no-alt,https://opencollective.com/pug/sponsor/9/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,265,warning,no-alt,https://opencollective.com/pug/sponsor/10/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,266,warning,no-alt,https://opencollective.com/pug/sponsor/11/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,267,warning,no-alt,https://opencollective.com/pug/sponsor/12/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,268,warning,no-alt,https://opencollective.com/pug/sponsor/13/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,269,warning,no-alt,https://opencollective.com/pug/sponsor/14/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,270,warning,no-alt,https://opencollective.com/pug/sponsor/15/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,271,warning,no-alt,https://opencollective.com/pug/sponsor/16/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,272,warning,no-alt,https://opencollective.com/pug/sponsor/17/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,273,warning,no-alt,https://opencollective.com/pug/sponsor/18/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,274,warning,no-alt,https://opencollective.com/pug/sponsor/19/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,275,warning,no-alt,https://opencollective.com/pug/sponsor/20/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,276,warning,no-alt,https://opencollective.com/pug/sponsor/21/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,277,warning,no-alt,https://opencollective.com/pug/sponsor/22/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,278,warning,no-alt,https://opencollective.com/pug/sponsor/23/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,279,warning,no-alt,https://opencollective.com/pug/sponsor/24/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,280,warning,no-alt,https://opencollective.com/pug/sponsor/25/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,281,warning,no-alt,https://opencollective.com/pug/sponsor/26/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,282,warning,no-alt,https://opencollective.com/pug/sponsor/27/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,283,warning,no-alt,https://opencollective.com/pug/sponsor/28/avatar.svg has no alt text,yes,a sponsor
+pugjs/pug,c323ed3e630b,README.md,284,warning,no-alt,https://opencollective.com/pug/sponsor/29/avatar.svg has no alt text,yes,a sponsor
 hapijs/hapi,8272e317ec86,README.md,1,warning,no-alt,https://raw.githubusercontent.com/hapijs/assets/master/images/hapi.png has no alt text,yes,
 hapijs/hapi,8272e317ec86,README.md,5,warning,heading-skip,"""The Simple, Secure Framework Developers Trust"" has level 4 after level 1",yes,
 node-formidable/formidable,33d9d0263819,README.md,32,warning,languages-numbers,2025 is not in the same section of README_pt_BR.md,yes,
