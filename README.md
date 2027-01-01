@@ -9,8 +9,8 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-008080)](pyproject.toml)
 
 readme-check shows a README the way GitHub shows it and lists what is broken in it: the line, the reason and often what was
-meant. In 49 well-known repositories that no rule had been adjusted to it found **330** things to repair. Every one was read:
-**3** were false alarms.
+meant. In 49 well-known repositories that no rule had been adjusted to it reported **330** things. Every one was read, and **3**
+were false alarms.
 
 ## Your own README in one minute
 
@@ -140,8 +140,8 @@ All findings, the commits and the verdicts are in [`tools/public_findings.csv`](
 False alarms: one README was a symbolic link, and its picture lay beside the link. Two addresses begin with `/OWNER/NAME/blob/`.
 Perhaps GitHub accepts them, that was not tested, so they count as false. Both kinds were corrected after the count.
 
-**My own repositories.** 25 of them had been reviewed before this program looked at them. There was no dead link and no missing picture left,
-but 154 pictures have letters below 6 pixels on a phone, and 66 tables are wider than its screen.
+**My own repositories.** 25 of them had been reviewed before this program looked at them. There was no dead link and no missing
+picture left, but 154 pictures have letters below 6 pixels on a phone, and 66 tables are wider than its screen.
 
 | Question | Answer |
 |---|---|
@@ -184,7 +184,7 @@ Ideas for later: a hook for pre-commit, contrast of text in pictures, colours in
 src/readme_check/   document (reads a README), github (parser, anchors), rules/, media/ (pictures, films, letters),
                     page (preview), report, browser, online, cli
 examples/           one README with ten mistakes, and the same one repaired
-tests/              134 tests: a small repository for every mistake, and the same one without it
+tests/              135 tests: a small repository for every mistake, and the same one without it
 tools/              the measurements and the films of this page
 ```
 

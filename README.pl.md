@@ -9,8 +9,8 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-008080)](pyproject.toml)
 
 readme-check pokazuje README tak, jak pokazuje je GitHub, i wypisuje, co jest w nim zepsute: numer linii, powód i często także
-to, co autor miał na myśli. W 49 znanych repozytoriach, do których nie była dopasowana żadna reguła, program znalazł **330**
-rzeczy do poprawienia. Każdy wynik został przeczytany: **3** to fałszywe alarmy.
+to, co autor miał na myśli. W 49 znanych repozytoriach, do których nie była dopasowana żadna reguła, program zgłosił **330**
+rzeczy. Każda z nich została sprawdzona, a **3** to fałszywe alarmy.
 
 ## Własne README w minutę
 
@@ -129,21 +129,21 @@ litery wielkości 10 pikseli nie zostały znalezione, bo się stykają.
 
 ## Wyniki
 
-**Cudze repozytoria.** Ze 146 repozytoriów, z których pochodzą popularne pakiety npm, powstały dwie listy. Na pierwszej poprawiane były
-reguły. Druga, 49 repozytoriów, została przeczytana raz, po ostatniej zmianie. Z 330 wyników 199 to obrazki bez opisu, a
-77 to linki, które bot wpisuje do list współautorów i które prowadzą donikąd. Wśród pozostałych są: kodeks postępowania, którego nie ma,
-film zaczynający się od pustej klatki i 4 zdjęcia ze współrzędnymi.
-Wszystkie wyniki, wersje repozytoriów i oceny są w pliku [`tools/public_findings.csv`](tools/public_findings.csv), a te z pierwszej listy
-w [`tools/public_findings_first.csv`](tools/public_findings_first.csv).
+**Cudze repozytoria.** Ze 146 repozytoriów, z których pochodzą popularne pakiety npm, powstały dwie listy. Na pierwszej
+poprawiane były reguły. Druga, licząca 49 repozytoriów, została przeczytana raz, po ostatniej zmianie. Z 330 wyników 199 to
+obrazki bez opisu, a 77 to linki, które bot wpisuje do list współtwórców i które prowadzą donikąd. Wśród pozostałych są: kodeks
+postępowania, którego nie ma, film zaczynający się od pustej klatki i 4 zdjęcia ze współrzędnymi. Wszystkie wyniki, wersje
+repozytoriów i oceny są w pliku [`tools/public_findings.csv`](tools/public_findings.csv), a te z pierwszej listy w
+[`tools/public_findings_first.csv`](tools/public_findings_first.csv).
 
 ![Wykres słupkowy: wyniki w 49 publicznych repozytoriach według reguł, fałszywe alarmy na czerwono](docs/assets/findings.png)
 
 Fałszywe alarmy: jedno README było dowiązaniem symbolicznym, a jego obrazek leżał obok dowiązania. Dwa adresy zaczynają się od
-`/OWNER/NAME/blob/`. Może GitHub je przyjmuje, tego nie sprawdziłem, więc są policzone jako fałszywe. Oba przypadki zostały
-poprawione po zliczeniu.
+`/OWNER/NAME/blob/`. Być może GitHub je przyjmuje. Tego nie sprawdziłem, dlatego są policzone jako fałszywe. Oba przypadki
+zostały poprawione po zliczeniu.
 
-**Moje własne repozytoria.** 25 z nich było sprawdzonych, zanim obejrzał je ten program. Nie było tam już martwych linków ani brakujących obrazków,
-ale 154 obrazki mają na telefonie litery mniejsze niż 6 pikseli, a 66 tabel jest szerszych niż jego ekran.
+**Moje własne repozytoria.** 25 z nich było sprawdzonych, zanim obejrzał je ten program. Nie było tam już martwych linków ani
+brakujących obrazków, ale 154 obrazki mają na telefonie litery mniejsze niż 6 pikseli, a 66 tabel jest szerszych niż jego ekran.
 
 | Pytanie | Odpowiedź |
 |---|---|
@@ -179,7 +179,7 @@ na 291 tabelach, a niektóre z nich są też w tych repozytoriach.
   sprawdzić programem exiftool.
 - Testy przeszły na Linuksie, z Pythonem 3.11 i 3.13 oraz z Chromium. Windows i macOS nie były sprawdzane.
 
-Pomysły na później: hak dla pre-commit, kontrast tekstu na obrazkach, kolory w kodzie, porównanie z poprzednim wydaniem.
+Pomysły na później: hook dla pre-commit, kontrast tekstu na obrazkach, kolory w kodzie, porównanie z poprzednim wydaniem.
 
 ## Struktura
 
@@ -187,7 +187,7 @@ Pomysły na później: hak dla pre-commit, kontrast tekstu na obrazkach, kolory 
 src/readme_check/   document (reads a README), github (parser, anchors), rules/, media/ (pictures, films, letters),
                     page (preview), report, browser, online, cli
 examples/           one README with ten mistakes, and the same one repaired
-tests/              134 tests: a small repository for every mistake, and the same one without it
+tests/              135 tests: a small repository for every mistake, and the same one without it
 tools/              the measurements and the films of this page
 ```
 

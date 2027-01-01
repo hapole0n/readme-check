@@ -308,6 +308,13 @@ def test_rounding(make, written, value, same):
     assert (found(repo, "claim") == []) is same
 
 
+def test_claim_over_two_lines(make):
+    claims = [{"text": "it found **{}** of the cups", "value": "cups"}]
+    text = "Tea\n\nIn the kitchen it\nfound **87** of\nthe cups"
+    hits = found(make({"README.md": text, "results.json": '{"cups": 84}'}, claims=claims))
+    assert hits == [("claim", "README.md", 4, "87 is written here, results.json says 84 (cups)")]
+
+
 def test_claim_that_checks_nothing(make):
     settings = {"claims": [{"text": "{} cups", "value": "cups"}, {"text": "{} pots", "value": "pots"}]}
     repo = make({"README.md": "Tea for 20 pots", "results.json": '{"cups": 1}'}, **settings)

@@ -59,7 +59,7 @@ ignore = ["D105", "D107", "RUF001", "RUF002", "RUF003", "SIM905"]
 avoid = ["\u2014", "\u2013", "\u00b7"]
 
 [[tool.readme-check.claims]]
-text = "it found **{}** things"
+text = "it reported **{}** things"
 value = "public.findings"
 
 [[tool.readme-check.claims]]
@@ -67,7 +67,7 @@ text = "**{}** were false alarms"
 value = "public.false_alarms"
 
 [[tool.readme-check.claims]]
-text = "program znalazł **{}**"
+text = "zgłosił **{}**"
 value = "public.findings"
 
 [[tool.readme-check.claims]]
